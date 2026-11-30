@@ -1,5 +1,5 @@
 import { Injectable, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
-import { Pool } from 'pg';
+import { Pool, PoolClient } from 'pg';
 
 @Injectable()
 export class DatabaseService implements OnApplicationShutdown, OnModuleInit {
@@ -42,11 +42,37 @@ export class DatabaseService implements OnApplicationShutdown, OnModuleInit {
         CONSTRAINT course_enrollment_capacity CHECK(enrolled BETWEEN 0 AND capacity)
       );
       CREATE INDEX IF NOT EXISTS course_period_status_idx ON course(period_id,status);
+      CREATE TABLE IF NOT EXISTS enrollment (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        course_id BIGINT NOT NULL REFERENCES course(id) ON DELETE RESTRICT,
+        student_person_id VARCHAR(100) NOT NULL,
+        status VARCHAR(12) NOT NULL DEFAULT 'ACTIVA' CHECK(status IN ('ACTIVA','CANCELADA')),
+        enrolled_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        cancelled_at TIMESTAMPTZ,
+        CONSTRAINT enrollment_status_dates CHECK ((status='ACTIVA' AND cancelled_at IS NULL) OR (status='CANCELADA' AND cancelled_at IS NOT NULL))
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS enrollment_active_student_course_idx ON enrollment(course_id,student_person_id) WHERE status='ACTIVA';
+      CREATE INDEX IF NOT EXISTS enrollment_student_status_idx ON enrollment(student_person_id,status);
     `);
   }
 
   query<T extends import('pg').QueryResultRow = import('pg').QueryResultRow>(sql: string, values?: unknown[]) {
     return this.pool.query<T>(sql, values);
+  }
+
+  async transaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await work(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   async checkConnection(): Promise<void> {
