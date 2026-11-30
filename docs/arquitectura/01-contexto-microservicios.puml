@@ -1,0 +1,64 @@
+@startuml 01-contexto-microservicios
+!pragma layout smetana
+skinparam dpi 160
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #1F3864
+skinparam package {
+  BorderColor #2E75B6
+  BackgroundColor #F7FAFE
+  FontColor #1F3864
+  FontStyle bold
+}
+skinparam component {
+  BorderColor #548235
+  BackgroundColor #E2F0D9
+  FontColor #375623
+}
+skinparam database {
+  BorderColor #1F3864
+  BackgroundColor #DEEBF7
+  FontColor #1F3864
+}
+
+title SGA — Contexto inicial de microservicios
+
+actor "Administrador / Secretaría" as ADMIN
+actor "Docente" as DOCENTE
+actor "Estudiante" as ESTUDIANTE
+
+component "page\nAplicación web" as WEB
+component "api\nGateway HTTP\nContratos versionados" as GW
+
+package "app — Servicios con datos propios" {
+  component "identity-service\nCuentas, roles y acceso" as ID
+  component "people-service\nPersonas, estudiantes y docentes" as PEOPLE
+  component "academic-service\nOferta, matrícula y calificaciones" as ACADEMIC
+}
+
+database "PostgreSQL 16\nUn clúster local, bases y roles separados" as PG
+
+ADMIN --> WEB
+DOCENTE --> WEB
+ESTUDIANTE --> WEB
+WEB --> GW : HTTPS / JSON
+GW --> ID : /v1/identity/*
+GW --> PEOPLE : /v1/people/*
+GW --> ACADEMIC : /v1/academic/*
+
+ID --> PG : identidad
+PEOPLE --> PG : personas
+ACADEMIC --> PG : académico\ntransacción matrícula/cupo
+
+note bottom of PG
+  Ninguna FK cruza los límites de servicio.
+  Cada servicio solo escribe en su base lógica.
+end note
+
+note right of ACADEMIC
+  Oferta, matrícula y notas permanecen juntas
+  hasta justificar su extracción con evidencia.
+end note
+@enduml
