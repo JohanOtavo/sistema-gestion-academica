@@ -9,4 +9,12 @@ Contratos HTTP/OpenAPI versionados y gateway de entrada del sistema.
 - Asignar o propagar `X-Correlation-Id` para rastrear una solicitud.
 - No almacenar datos de dominio ni contener reglas de negocio.
 
-Los contratos se agregarán una vez fijados los formatos de autenticación y la tecnología en ADR-008.
+## Contratos publicados
+
+- [Identidad y cuentas, versión 1](openapi/identity-v1.yaml): sesiones, cuentas, asignación de
+  roles y cambio/restablecimiento de contraseña.
+
+El contrato es independiente del lenguaje y framework. El gateway y los servicios ejecutables se
+implementarán cuando ADR-008 cierre el stack. Las operaciones protegidas exigen sesión válida y
+cada servicio verifica autorización por rol y recurso; las reglas de interfaz no son controles de
+seguridad.
