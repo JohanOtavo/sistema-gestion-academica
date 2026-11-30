@@ -14,7 +14,53 @@ tags:
   - name: Cuentas
   - name: Roles
   - name: Contraseñas
+  - name: Institución
 paths:
+  /branding:
+    get:
+      tags: [Institución]
+      operationId: consultarMarcaInstitucional
+      summary: Consultar la identidad visual pública de la instalación
+      security: []
+      responses:
+        '200':
+          description: Nombre, logo y colores vigentes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Branding'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags: [Institución]
+      operationId: actualizarMarcaInstitucional
+      summary: Cambiar nombre, logo y colores
+      description: Operación exclusiva de ADMINISTRADOR y ámbito de una instalación institucional.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Branding'
+      responses:
+        '200':
+          description: Identidad actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Branding'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /sessions:
     post:
       tags: [Sesiones]
@@ -485,6 +531,24 @@ components:
       schema:
         type: string
   schemas:
+    Branding:
+      type: object
+      additionalProperties: false
+      required: [institutionName, logoUrl, primaryColor, accentColor]
+      properties:
+        institutionName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        logoUrl:
+          type: [string, 'null']
+          maxLength: 500
+        primaryColor:
+          type: string
+          pattern: '^#[0-9a-fA-F]{6}$'
+        accentColor:
+          type: string
+          pattern: '^#[0-9a-fA-F]{6}$'
     Role:
       type: string
       enum: [ADMINISTRADOR, DOCENTE, ESTUDIANTE]
