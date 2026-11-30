@@ -18,8 +18,13 @@ Puede crear cuentas para personas activas ya registradas; la credencial temporal
 y se comparte por un canal institucional externo. El catálogo de roles es fijo. La marca
 institucional se persiste por instalación.
 
+El restablecimiento por correo guarda solo el hash del token, vence a los 30 minutos, se usa una vez
+y limita los envíos a tres por cuenta cada hora. Para habilitarlo configura `SMTP_URL` con TLS y
+`SMTP_FROM`; `APP_PUBLIC_URL` debe ser la URL pública de esta instalación. Sin SMTP, el endpoint
+responde con servicio no disponible y no revela si el correo existe.
+
 La cuenta inicial se crea una sola vez, si no existe, con `BOOTSTRAP_ADMIN_EMAIL`,
 `BOOTSTRAP_ADMIN_PASSWORD` y `BOOTSTRAP_ADMIN_PERSON_ID`; configura esos valores en `.env` antes del
-primer arranque y cambia la contraseña temporal al ingresar. El correo automatizado de
-restablecimiento y el resto de dominios siguen pendientes. No se registran contraseñas,
+primer arranque y cambia la contraseña temporal al ingresar. El resto de dominios académicos sigue
+pendiente. No se registran contraseñas,
 tokens de recuperación ni hashes de credenciales en logs.

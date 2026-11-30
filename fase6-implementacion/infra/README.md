@@ -25,6 +25,10 @@ Los valores del ejemplo son exclusivamente locales. Cambia las credenciales y de
 ese correo y debe cambiar su contraseña en el primer ingreso. Los cambios posteriores de esas
 variables no alteran una cuenta ya creada. `SERVICE_API_TOKEN` debe ser aleatorio y privado; permite
 comunicación de confianza entre servicios y se comparte solo en el entorno interno de Compose.
+Para habilitar recuperación de contraseña configura `SMTP_URL` con transporte TLS, `SMTP_FROM` y
+`APP_PUBLIC_URL` con el dominio público del portal. El enlace de recuperación usa esa URL y expira a
+los 30 minutos. Deja `SMTP_URL` sin valor en desarrollo si no hay un servidor de correo; el servicio
+responderá que la función no está configurada.
 
 Construye y levanta todos los servicios:
 

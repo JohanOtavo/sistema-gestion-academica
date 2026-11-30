@@ -1,10 +1,11 @@
 import {
   Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, HttpStatus,
-  NotFoundException, ServiceUnavailableException,
+  GoneException, NotFoundException, ServiceUnavailableException,
   Patch, Post, Query, Req, Res, UnauthorizedException, UnprocessableEntityException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import nodemailer from 'nodemailer';
 import { DatabaseService } from './health/database.service';
 
 type Role = 'ADMINISTRADOR' | 'DOCENTE' | 'ESTUDIANTE';
@@ -270,5 +271,76 @@ export class IdentityController {
     const newHash = await this.database.hashPassword(newPassword, salt);
     await this.database.query('UPDATE account SET password_hash=$1,password_salt=$2,must_change_password=FALSE WHERE id=$3', [newHash, salt, current.id]);
     await this.database.query('DELETE FROM account_session WHERE account_id=$1 AND token_hash<>$2', [current.id, digest(cookieToken(request)!)]);
+    await this.database.query('UPDATE password_reset_request SET used_at=now() WHERE account_id=$1 AND used_at IS NULL', [current.id]);
+  }
+
+  private genericResetResponse() {
+    return { message: 'Si el correo corresponde a una cuenta activa, recibirá instrucciones.' };
+  }
+
+  @Post('password-reset-requests')
+  @HttpCode(HttpStatus.ACCEPTED)
+  async requestPasswordReset(@Body() body: Record<string, unknown>) {
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      throw new UnprocessableEntityException({ code: 'VALIDATION_ERROR', message: 'Ingresa un correo válido.' });
+    }
+    const smtpUrl = process.env.SMTP_URL;
+    const from = process.env.SMTP_FROM;
+    if (!smtpUrl || !from) throw new ServiceUnavailableException({ code: 'MAIL_NOT_CONFIGURED', message: 'El correo institucional aún no está configurado.' });
+    let mailer: ReturnType<typeof nodemailer.createTransport>;
+    try {
+      mailer = nodemailer.createTransport({ url: smtpUrl, requireTLS: true, connectionTimeout: 4_000, greetingTimeout: 4_000, socketTimeout: 6_000 });
+      await mailer.verify();
+    } catch {
+      throw new ServiceUnavailableException({ code: 'MAIL_UNAVAILABLE', message: 'El correo institucional no está disponible.' });
+    }
+    const accountResult = await this.database.query('SELECT id,email FROM account WHERE email=$1 AND status=\'ACTIVO\'', [email]);
+    const account = accountResult.rows[0];
+    if (!account) return this.genericResetResponse();
+    const recent = await this.database.query('SELECT count(*)::int AS total FROM password_reset_request WHERE account_id=$1 AND created_at>now()-interval \'1 hour\'', [account.id]);
+    if (recent.rows[0].total >= 3) return this.genericResetResponse();
+
+    const token = randomBytes(32).toString('base64url');
+    const tokenHash = digest(token);
+    const expiresAt = new Date(Date.now() + 30 * 60_000);
+    await this.database.query('INSERT INTO password_reset_request(token_hash,account_id,expires_at) VALUES($1,$2,$3)', [tokenHash, account.id, expiresAt]);
+    const publicUrl = (process.env.APP_PUBLIC_URL ?? 'http://localhost:8088').replace(/\/$/, '');
+    const link = `${publicUrl}/?reset=${encodeURIComponent(token)}`;
+    try {
+      await mailer.sendMail({
+        from, to: account.email, subject: 'Restablece tu acceso institucional',
+        text: `Recibimos una solicitud para cambiar la contraseña de tu cuenta. Abre este enlace dentro de los próximos 30 minutos:\n\n${link}\n\nSi no solicitaste el cambio, ignora este mensaje.`,
+      });
+    } catch {
+      await this.database.query('UPDATE password_reset_request SET used_at=now() WHERE token_hash=$1', [tokenHash]);
+    }
+    return this.genericResetResponse();
+  }
+
+  @Post('password-resets')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async confirmPasswordReset(@Body() body: Record<string, unknown>) {
+    const token = typeof body.token === 'string' ? body.token : '';
+    const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+    if (token.length < 32 || token.length > 128 || newPassword.length < 8 || newPassword.length > 128) {
+      throw new UnprocessableEntityException({ code: 'VALIDATION_ERROR', message: 'El enlace o la contraseña no cumplen los requisitos.' });
+    }
+    const salt = randomBytes(16).toString('hex');
+    const passwordHash = await this.database.hashPassword(newPassword, salt);
+    const consumed = await this.database.transaction(async (client) => {
+      const found = await client.query(
+        `SELECT r.account_id FROM password_reset_request r JOIN account a ON a.id=r.account_id
+         WHERE r.token_hash=$1 AND r.used_at IS NULL AND r.expires_at>now() AND a.status='ACTIVO' FOR UPDATE OF r`, [digest(token)],
+      );
+      if (!found.rows[0]) return false;
+      const accountId = found.rows[0].account_id;
+      await client.query('UPDATE password_reset_request SET used_at=now() WHERE token_hash=$1', [digest(token)]);
+      await client.query('UPDATE account SET password_hash=$1,password_salt=$2,must_change_password=FALSE WHERE id=$3', [passwordHash, salt, accountId]);
+      await client.query('DELETE FROM account_session WHERE account_id=$1', [accountId]);
+      await client.query('UPDATE password_reset_request SET used_at=now() WHERE account_id=$1 AND used_at IS NULL', [accountId]);
+      return true;
+    });
+    if (!consumed) throw new GoneException({ code: 'RESET_TOKEN_INVALID', message: 'El enlace venció, ya se usó o no es válido.' });
   }
 }
