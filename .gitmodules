@@ -1,0 +1,15 @@
+[submodule "fase6-implementacion/repositories/sga-api-gateway"]
+	path = fase6-implementacion/repositories/sga-api-gateway
+	url = https://github.com/JohanOtavo/sga-api-gateway.git
+[submodule "fase6-implementacion/repositories/sga-identity-service"]
+	path = fase6-implementacion/repositories/sga-identity-service
+	url = https://github.com/JohanOtavo/sga-identity-service.git
+[submodule "fase6-implementacion/repositories/sga-people-service"]
+	path = fase6-implementacion/repositories/sga-people-service
+	url = https://github.com/JohanOtavo/sga-people-service.git
+[submodule "fase6-implementacion/repositories/sga-academic-service"]
+	path = fase6-implementacion/repositories/sga-academic-service
+	url = https://github.com/JohanOtavo/sga-academic-service.git
+[submodule "fase6-implementacion/repositories/sga-mobile"]
+	path = fase6-implementacion/repositories/sga-mobile
+	url = https://github.com/JohanOtavo/sga-mobile.git

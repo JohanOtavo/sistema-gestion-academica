@@ -1,60 +1,58 @@
-# infra/
+# Infraestructura de Fase 6
 
-Todos los procesos de la Fase 6 se ejecutan en contenedores. Docker Compose construye la web, el
-gateway y los tres servicios NestJS; PostgreSQL 16 corre en su propio contenedor con una base lógica
-y un usuario por servicio.
+La arquitectura objetivo mantiene repositorios independientes para el cliente y cada API. El gateway y los tres servicios de dominio usan Spring Boot; la aplicación multiplataforma usa React Native con Expo y React Native Web. PostgreSQL 16 proporciona una base lógica y un usuario separado por servicio. Docker Compose orquesta el entorno sin convertir los repositorios en un monolito.
+
+Hay dos archivos Compose durante la migración. `compose.spring.yaml` ejecuta la arquitectura nueva. `compose.yaml` conserva la aplicación NestJS/React previa como referencia funcional mientras se portan sus módulos. Los servicios Spring actuales son esqueletos de infraestructura y salud; sus endpoints de negocio se implementan por etapas.
 
 ## Requisitos
 
 - Docker Engine/Desktop con soporte para Docker Compose v2.
-- Puertos locales disponibles: `8088` (web), `8080` (gateway) y `5433` (PostgreSQL por defecto; configurable).
+- Pila Spring: puertos locales `8089` (web), `8081` (gateway) y `5434` (PostgreSQL; configurables).
+- Pila anterior: puertos locales `8088` (web), `8080` (gateway) y `5433` (PostgreSQL; configurable).
 
-No es necesario instalar Node.js, npm, PostgreSQL ni Nginx en el host para iniciar la aplicación.
+No es necesario instalar Java, Node.js, PostgreSQL ni Nginx en el host para iniciar los servicios contenedorizados.
 
-## Inicio local
+## Variables locales
 
-Desde `fase6-implementacion/`, crea un archivo local de variables a partir del ejemplo. Estos
-valores son solo para desarrollo y no deben reutilizarse en un despliegue:
+Desde `fase6-implementacion/`, crea el archivo local a partir del ejemplo:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Los valores del ejemplo son exclusivamente locales. Cambia las credenciales y define los tres campos
-`BOOTSTRAP_ADMIN_*` antes del primer arranque: la primera cuenta se crea solo si no hay una cuenta con
-ese correo y debe cambiar su contraseña en el primer ingreso. Los cambios posteriores de esas
-variables no alteran una cuenta ya creada. `SERVICE_API_TOKEN` debe ser aleatorio y privado; permite
-comunicación de confianza entre servicios y se comparte solo en el entorno interno de Compose.
-Para habilitar recuperación de contraseña configura `SMTP_URL` con transporte TLS, `SMTP_FROM` y
-`APP_PUBLIC_URL` con el dominio público del portal. El enlace de recuperación usa esa URL y expira a
-los 30 minutos. Deja `SMTP_URL` sin valor en desarrollo si no hay un servidor de correo; el servicio
-responderá que la función no está configurada.
+Los valores del ejemplo son solo para desarrollo. Cambia las credenciales antes de cualquier despliegue. Las contraseñas se leen desde `.env`, ignorado por Git; en producción usa el gestor de secretos institucional.
 
-Construye y levanta todos los servicios:
+## Pila objetivo Spring Boot + React Native
+
+```powershell
+docker compose --env-file .env -f infra/compose.spring.yaml up --build -d
+docker compose --env-file .env -f infra/compose.spring.yaml ps
+```
+
+- Web adaptable: <http://localhost:8089>
+- Gateway: <http://localhost:8081/health/ready>
+- PostgreSQL: enlazado a `127.0.0.1` en el puerto `SPRING_POSTGRES_PORT`.
+
+La app React Native se compila como web para este despliegue local; el proyecto Expo también es la base de las compilaciones móviles. Cada API tiene su propio repositorio Git bajo `repositories/`. Al clonar el orquestador, incluye los repositorios con `git clone --recurse-submodules`.
+
+## Pila anterior en transición
+
+La aplicación anterior NestJS/React se mantiene ejecutable mientras se migran sus módulos:
 
 ```powershell
 docker compose --env-file .env -f infra/compose.yaml up --build -d
 docker compose --env-file .env -f infra/compose.yaml ps
 ```
 
-- Web: <http://localhost:8088>
-- Gateway: <http://localhost:8080/health/ready>
-- PostgreSQL: solo enlazado a `127.0.0.1` en el puerto configurable `POSTGRES_PORT`.
+- Web anterior: <http://localhost:8088>
+- Gateway anterior: <http://localhost:8080/health/ready>
+- PostgreSQL: enlazado a `127.0.0.1` en el puerto `POSTGRES_PORT`.
 
-El comando `ps` muestra el estado de salud de cada contenedor. `identity-service` crea su esquema
-idempotente al iniciar; las migraciones de personas y dominio académico se agregan en sus etapas.
-
-## Operación y datos
+## Operación
 
 ```powershell
-docker compose --env-file .env -f infra/compose.yaml logs -f
-docker compose --env-file .env -f infra/compose.yaml down
+docker compose --env-file .env -f infra/compose.spring.yaml logs -f
+docker compose --env-file .env -f infra/compose.spring.yaml down
 ```
 
-`down` conserva el volumen de PostgreSQL. **`down -v` elimina permanentemente los datos locales**
-y debe usarse solo cuando se quiera inicializar el entorno desde cero. El script de creación de
-roles y bases solo se ejecuta cuando PostgreSQL arranca con un volumen vacío.
-
-Las credenciales se leen de `.env`, que está ignorado por Git. Las contraseñas de base de datos
-solo se entregan al contenedor propietario o al inicializador de PostgreSQL. En despliegue, deben
-provenir del gestor de secretos de la institución y rotarse de manera independiente.
+`down` conserva los volúmenes. `down -v` elimina permanentemente los datos locales y solo se debe usar para reinicializar el entorno desde cero. El script de creación de roles y bases de datos solo se ejecuta cuando PostgreSQL arranca con un volumen vacío.
