@@ -42,6 +42,17 @@ button { cursor: pointer; }
 .secure-label { display: flex; align-items: center; gap: 9px; color: #73839a; font-size: 12px; }
 .secure-label span, .preview-live i { width: 7px; height: 7px; border-radius: 50%; background: #35be94; box-shadow: 0 0 0 4px rgba(53,190,148,.12); }
 
+.roster-toolbar { display: grid; grid-template-columns: minmax(280px, 1fr) auto; align-items: end; gap: 24px; margin-bottom: 20px; padding: 22px 24px; }
+.roster-toolbar label, .roster-enroll label { display: grid; gap: 9px; color: #3b4c64; font-size: 13px; font-weight: 650; }
+.roster-toolbar select, .roster-enroll select { min-height: 44px; padding: 0 13px; border: 1px solid #d8e1ed; border-radius: 10px; background: #fff; color: #1d304d; }
+.roster-counter { display: flex; min-width: 150px; align-items: center; gap: 12px; padding: 11px 16px; border: 1px solid #dce7f4; border-radius: 12px; background: linear-gradient(135deg,#f5f9ff,#fff); }
+.roster-counter strong { color: var(--institution-primary,#214f86); font: 800 27px/1 Manrope, sans-serif; }
+.roster-counter span { color: #6d7d94; font-size: 12px; }
+.roster-enroll { grid-template-columns: minmax(280px,1fr) auto; align-items: end; margin-bottom: 18px; }
+.roster-enroll .button-primary { min-height: 44px; white-space: nowrap; }
+.roster-enroll .button-primary:disabled { cursor: not-allowed; opacity: .48; }
+@media (max-width: 700px) { .roster-toolbar, .roster-enroll { grid-template-columns: 1fr; } .roster-counter { width: fit-content; } }
+
 .access-layout { display: grid; width: min(1160px, 100%); flex: 1; grid-template-columns: 1fr 430px; align-items: center; gap: clamp(50px, 8vw, 130px); margin: 0 auto; padding: 50px 0 48px; }
 .intro-panel { max-width: 570px; }
 .eyebrow { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; color: #4b75ad; font-size: 10px; font-weight: 700; letter-spacing: .17em; }
