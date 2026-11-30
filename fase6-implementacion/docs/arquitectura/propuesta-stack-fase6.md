@@ -1,6 +1,6 @@
 # Propuesta de stack para la Fase 6
 
-**Estado:** recomendación para revisión; todavía no es una decisión aceptada  
+**Estado:** aceptada; decisión registrada en ADR-008
 **Fecha:** 2026-11-30  
 **ADR relacionado:** [ADR-008 — conjunto tecnológico](../../../docs/adr/ADR-008-stack-tecnologico.md)
 
@@ -82,9 +82,8 @@ Antes de generar las cuatro aplicaciones completas, la prueba debe demostrar en 
 La prueba no reemplaza los casos de aceptación de Fase 2. Si el equipo ya domina otro stack, ADR-008
 debe registrar esa experiencia y comparar la alternativa antes de aceptar esta propuesta.
 
-## Decisión pendiente
+## Seguimiento
 
-Esta evaluación no cambia el estado de ADR-008. La decisión final debe registrarse en ese ADR tras
-revisar la experiencia de quien desarrollará el sistema y el resultado de la prueba técnica. Hasta
-entonces, el contrato OpenAPI permanece neutral respecto del framework y no se crea código de
-servicio que pueda quedar desechable.
+La base de servicios y contenedores de la Etapa 1 implementa esta decisión y constituye la prueba
+técnica inicial de arranque. Los flujos de negocio se incorporan después en etapas pequeñas, con sus
+propias migraciones y controles de seguridad.

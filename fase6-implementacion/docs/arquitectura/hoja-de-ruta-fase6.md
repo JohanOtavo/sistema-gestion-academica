@@ -4,7 +4,7 @@ El trabajo se entrega en etapas pequeñas, cada una con alcance y revisión prop
 cuatro sprints de dos semanas; las etapas 1 a 4 se proponen como un sprint cada una. Los cambios de
 arquitectura pueden reordenarse si una historia prioritaria o un riesgo de seguridad lo requiere.
 
-## Etapa 0 — Análisis y base del repositorio (en curso)
+## Etapa 0 — Análisis y base del repositorio (completada)
 
 - Contrastar estructura, reglas, restricciones, diagramas y scripts de Fases 1–5.
 - Proponer límites iniciales, convenciones del monorepo y despliegue de bajo costo.
@@ -12,10 +12,12 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
 - Mantener pendiente el lenguaje/framework hasta registrar la decisión en ADR-008.
 - Entregable: análisis, diagrama, mapa de carpetas, ADR-013 y hoja de ruta.
 
-## Etapa 1 — Plataforma y acceso (Sprint 1)
+## Etapa 1 — Plataforma y acceso (Sprint 1, en curso)
 
-- Decidir stack y registrar decisión en ADR-008 antes de generar código de aplicación.
-- Preparar arranque local reproducible, gateway, PostgreSQL, migraciones y CI básica.
+- Stack decidido en [ADR-008](../../../docs/adr/ADR-008-stack-tecnologico.md); evaluación en
+  [propuesta de stack](propuesta-stack-fase6.md).
+- Preparar arranque local reproducible, gateway, PostgreSQL, migraciones y CI básica. La base
+  dockerizada de web, gateway y tres servicios ya está en construcción.
 - Implementar autenticación, roles y permisos de servidor; exponer contratos versionados.
 - Aceptación: instalación limpia documentada, servicio saludable, credenciales no versionadas,
   migración reversible o con procedimiento de recuperación y acceso no autorizado denegado.

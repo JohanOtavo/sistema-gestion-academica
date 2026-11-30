@@ -1,48 +1,66 @@
 # ADR-008: Conjunto tecnológico de construcción
 
-- **Estado:** **Pendiente** — debe decidirse antes de iniciar el Sprint 1
-- **Fecha de registro:** 2026-08-26
-- **Decidido por:** por definir
-- **Relacionado con:** RE-03, RE-05, RE-06, RG-5, Fase 6
+- **Estado:** Aceptada
+- **Fecha:** 2026-11-30
+- **Decidido por:** Jannier Johan Otavo
+- **Relacionado con:** ADR-001, ADR-002, ADR-005, ADR-009, RE-03, RE-05, RE-06, RG-5, RNF-15, RNF-24, RNF-26
 
 ## Contexto
 
-Las fases 1 y 2 son de análisis y no exigen elegir tecnología. La Fase 6 sí. Dejamos la decisión
-registrada como pendiente porque el riesgo RG-5 de la Fase 1 —que el equipo no domine la tecnología
-elegida— tiene probabilidad media e impacto medio, y la única mitigación acordada es decidir el
-conjunto tecnológico temprano y hacer una prueba técnica antes del primer sprint.
-
-Las restricciones que acotan la elección ya están fijadas: aplicación web (ADR-001), base de datos
-relacional (ADR-002), tres capas (ADR-005) y operación sobre la infraestructura disponible en la
-institución, sin servidores dedicados costosos (RE-03).
+La Fase 6 implementa el SGA como monorepo de microservicios. El MVP dispone de cuatro sprints y una
+persona desarrolladora (RE-05 y RE-06), debe ejecutarse sobre infraestructura de costo bajo (RE-03)
+y necesita conservar las reglas transaccionales de PostgreSQL 16 (ADR-009, RNF-15). El entorno de
+desarrollo ya cuenta con Node.js 24, npm y Docker. La propuesta evaluada está en
+[`fase6-implementacion/docs/arquitectura/propuesta-stack-fase6.md`](../../fase6-implementacion/docs/arquitectura/propuesta-stack-fase6.md).
 
 ## Decisión
 
-Pendiente **en lo que respecta al lenguaje y al marco de trabajo**. La parte de persistencia ya se
-resolvió: la Fase 4 necesitaba un script SQL ejecutable y por eso el motor quedó decidido en
-[ADR-009](ADR-009-motor-postgresql.md), que fija PostgreSQL 16. Lo que sigue abierto es el lenguaje
-del servidor y el marco de trabajo de la capa de presentación.
+Adoptar el siguiente stack para el MVP:
 
-La tomaremos aplicando estos criterios, en orden de peso:
+- **Runtime:** Node.js 24 LTS en imágenes Docker `node:24-bookworm-slim`.
+- **Lenguaje del backend y frontend:** TypeScript, con configuración estricta y workspaces npm.
+- **Backend:** NestJS 12 para el gateway HTTP y los servicios de identidad, personas y dominio
+  académico, como aplicaciones ejecutables independientes que se comunican por HTTP/JSON.
+- **Interfaz web:** React 19 con Vite 8, servida en producción por Nginx.
+- **Persistencia:** PostgreSQL 16, con una base lógica y una credencial por servicio. El acceso se
+  hará con `pg`, SQL parametrizado y migraciones SQL controladas por el servicio dueño; no se
+  incorporará un ORM al núcleo inicial.
+- **Contenedores:** Docker Compose para levantar PostgreSQL, gateway, servicios y web. No se usarán
+  servicios en el host para el flujo normal de desarrollo.
 
-1. **Dominio actual de quien desarrolla.** Una sola persona con cuatro sprints; aprender un ecosistema
-   nuevo consumiría el tiempo de construcción.
-2. **Soporte transaccional y de restricciones** en el acceso a datos, por ADR-002.
-3. **Facilidad de despliegue** sobre la infraestructura de la institución, por RE-03.
-4. **Capacidad de escribir pruebas automatizadas** sobre la capa de negocio, por RNF-26.
+Las versiones exactas de npm se fijan en `fase6-implementacion/package-lock.json`; las imágenes de
+base conservan sus líneas compatibles (`24` y `16`). La comunicación entre servicios seguirá HTTP
+versionado. No se agregan broker, Kubernetes ni service mesh al MVP.
 
 ## Consecuencias
 
-Mientras la decisión siga pendiente, las fases 3 y 4 deben mantenerse independientes del lenguaje:
-el diagrama de clases y el modelo de datos se elaboran en notación estándar, sin apoyarse en
-construcciones propias de un lenguaje de programación.
-
-El modelo de datos sí depende ya de un motor, por ADR-009. El acoplamiento se acotó a los
-disparadores en PL/pgSQL: las tablas, las claves y las restricciones se escribieron en SQL estándar
-precisamente para que la decisión del lenguaje del servidor siga siendo libre.
+- Compartir TypeScript entre cliente y servidor reduce el cambio de contexto; NestJS aporta módulos,
+  validación y puntos comunes para guards, errores y observabilidad.
+- La UI React consume exclusivamente la API pública. El prototipo HTML/CSS de Fase 5 se conserva como
+  referencia y no se ejecuta como interfaz productiva.
+- Las aplicaciones se despliegan como contenedores distintos, aunque el entorno inicial pueda vivir
+  en un único host institucional.
+- Cada servicio controla sus migraciones SQL y su base lógica. Las reglas de Fase 4 guían la
+  conversión; sus scripts monolíticos no se copian sin adaptar las claves entre servicios.
+- La reserva de cupo y la matrícula deben ejecutarse en una transacción PostgreSQL del mismo
+  `academic-service`. La capa de datos usa la misma conexión cliente durante cada transacción.
+- La selección NestJS/React debe revaluarse si evidencia posterior muestra que su curva de
+  aprendizaje compromete el calendario o la mantenibilidad.
+- Docker Compose local no sustituye TLS, backups, rotación de secretos ni monitoreo del entorno
+  institucional.
 
 ## Alternativas consideradas
 
-Por evaluar durante la Fase 5, junto con una prueba técnica que levante una pantalla, una operación
-de negocio y una consulta a la base de datos de extremo a extremo. El resultado de esa prueba se
-registrará aquí y el estado del ADR pasará a Aceptada.
+**FastAPI + React/TypeScript.** Mantiene un backend ligero y OpenAPI, pero introduce Python además de
+TypeScript y no hay evidencia de que Python esté instalado o se use actualmente en el proyecto.
+Será preferible si la persona desarrolladora acredita mayor dominio de Python que de TypeScript.
+
+**Spring Boot.** Es una alternativa madura para servicios y transacciones, pero no hay runtime Java
+en el entorno revisado y su configuración inicial aumenta el costo del primer sprint.
+
+**HTML/CSS/JavaScript sin framework.** Se conserva para el prototipo; no se elige para la aplicación
+productiva porque la navegación por rol, las tablas, los formularios y sus estados requieren
+componentes y validación de interfaz consistentes.
+
+**Kubernetes y mensajería.** Se posponen porque el MVP de una persona y bajo costo no los necesita; se
+revisarán ante un requisito medible de escala, disponibilidad o asincronía.

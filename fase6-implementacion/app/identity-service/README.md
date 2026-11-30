@@ -10,6 +10,7 @@ restablecimiento seguro de contraseña (RF-01 a RF-09, RF-58 a RF-60).
 son un catálogo fijo (`ADMINISTRADOR`, `DOCENTE`, `ESTUDIANTE`): se pueden asignar a una cuenta, pero
 no crear ni borrar como catálogo independiente. Inactivar una cuenta conserva el historial.
 
-**Implementación:** el servicio ejecutable, el proveedor de correo y el despliegue de sesión siguen
-pendientes de ADR-008. Nunca registra contraseñas, tokens completos de recuperación ni hashes de
-credenciales en logs.
+**Base ejecutable:** aplicación NestJS independiente con conexión a su base lógica y salud en
+`/health/live` y `/health/ready`. Los endpoints de cuenta e inicio de sesión se implementarán en el
+siguiente bloque del Sprint 1. Nunca registra contraseñas, tokens completos de recuperación ni
+hashes de credenciales en logs.
