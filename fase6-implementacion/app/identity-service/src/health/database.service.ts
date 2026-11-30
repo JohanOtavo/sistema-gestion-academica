@@ -36,9 +36,12 @@ export class DatabaseService implements OnApplicationShutdown, OnModuleInit {
         token_hash CHAR(64) PRIMARY KEY,
         account_id BIGINT NOT NULL REFERENCES account(id) ON DELETE CASCADE,
         csrf_hash CHAR(64) NOT NULL,
+        csrf_token VARCHAR(64) NOT NULL,
         expires_at TIMESTAMPTZ NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+      ALTER TABLE account_session ADD COLUMN IF NOT EXISTS csrf_token VARCHAR(64);
+      DELETE FROM account_session WHERE csrf_token IS NULL;
       CREATE INDEX IF NOT EXISTS account_session_expiry_idx ON account_session(expires_at);
       CREATE TABLE IF NOT EXISTS institution_branding (
         singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),

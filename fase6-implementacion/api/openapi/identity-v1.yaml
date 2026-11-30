@@ -182,8 +182,9 @@ paths:
       summary: Crear cuenta para una persona existente
       description: >-
         Operación exclusiva del rol ADMINISTRADOR. La cuenta inicia activa, con cambio
-        obligatorio de contraseña. La credencial temporal se genera fuera de la respuesta
-        y se entrega por el canal institucional configurado. El identificador de persona es
+        obligatorio de contraseña. El administrador define la credencial temporal en la
+        solicitud, la entrega por el canal institucional y nunca la recibe de vuelta en la
+        respuesta. El identificador de persona es
         opaco y no crea una clave foránea entre servicios.
       security:
         - sessionCookie: []
@@ -582,6 +583,13 @@ components:
           format: email
         role:
           $ref: '#/components/schemas/Role'
+        temporaryPassword:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 128
+          writeOnly: true
+          description: Credencial inicial asignada por el administrador y de cambio obligatorio.
         mustChangePassword:
           type: boolean
         expiresAt:
@@ -621,7 +629,7 @@ components:
     CreateAccountRequest:
       type: object
       additionalProperties: false
-      required: [personId, email, role]
+      required: [personId, email, role, temporaryPassword]
       properties:
         personId:
           type: string

@@ -1,5 +1,6 @@
 import {
   Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, HttpStatus,
+  NotFoundException, ServiceUnavailableException,
   Patch, Post, Query, Req, Res, UnauthorizedException, UnprocessableEntityException,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
@@ -115,18 +116,34 @@ export class IdentityController {
     const token = randomBytes(32).toString('base64url');
     const csrf = randomBytes(32).toString('base64url');
     const expiresAt = new Date(Date.now() + 30 * 60_000);
-    await this.database.query('INSERT INTO account_session(token_hash,account_id,csrf_hash,expires_at) VALUES($1,$2,$3,$4)', [digest(token), account.id, digest(csrf), expiresAt]);
+    await this.database.query('INSERT INTO account_session(token_hash,account_id,csrf_hash,csrf_token,expires_at) VALUES($1,$2,$3,$4,$5)', [digest(token), account.id, digest(csrf), csrf, expiresAt]);
     await this.database.query('UPDATE account SET last_access_at=now() WHERE id=$1', [account.id]);
     response.cookie('SGA_SESSION', token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', expires: expiresAt });
     return { accountId: String(account.id), personId: String(account.person_id), email: account.email, role: account.role, mustChangePassword: account.must_change_password, expiresAt: expiresAt.toISOString(), csrfToken: csrf };
   }
 
+  @Patch('internal/people/:personId/status')
+  async synchronizePersonStatus(@Req() request: Request, @Body() body: Record<string, unknown>) {
+    const expected = process.env.SERVICE_API_TOKEN ?? '';
+    const provided = request.header('x-sga-service-token') ?? '';
+    if (expected.length < 32 || provided.length !== expected.length || !timingSafeEqual(Buffer.from(provided), Buffer.from(expected))) {
+      throw new UnauthorizedException({ code: 'UNAUTHENTICATED', message: 'No tienes acceso a este recurso.' });
+    }
+    const rawId = request.params.personId;
+    const personId = Array.isArray(rawId) ? rawId[0] ?? '' : rawId ?? '';
+    if (!/^\d+$/.test(personId) || body.status !== 'INACTIVO') throw new UnprocessableEntityException({ code: 'VALIDATION_ERROR', message: 'Solicitud interna inválida.' });
+    const current = await this.database.query("SELECT id FROM account WHERE person_id=$1 AND role='ADMINISTRADOR' AND status='ACTIVO'", [personId]);
+    if (current.rows[0]) await this.preserveAdministrator(String(current.rows[0].id));
+    const accounts = await this.database.query(`UPDATE account SET status='INACTIVO' WHERE person_id=$1 RETURNING id`, [personId]);
+    if (accounts.rows.length) await this.database.query('DELETE FROM account_session WHERE account_id = ANY($1::bigint[])', [accounts.rows.map((account) => account.id)]);
+    return { updatedAccounts: accounts.rowCount ?? 0 };
+  }
+
   @Get('sessions/me')
   async currentSession(@Req() request: Request) {
     const current = await this.session(request);
-    const csrf = randomBytes(32).toString('base64url');
-    const result = await this.database.query('UPDATE account_session SET csrf_hash=$1 WHERE token_hash=$2 RETURNING expires_at', [digest(csrf), digest(cookieToken(request)!)]);
-    return { accountId: current.id, personId: current.person_id, email: current.email, role: current.role, mustChangePassword: current.must_change_password, expiresAt: new Date(String(result.rows[0].expires_at)).toISOString(), csrfToken: csrf };
+    const result = await this.database.query('SELECT expires_at,csrf_token FROM account_session WHERE token_hash=$1', [digest(cookieToken(request)!)]);
+    return { accountId: current.id, personId: current.person_id, email: current.email, role: current.role, mustChangePassword: current.must_change_password, expiresAt: new Date(String(result.rows[0].expires_at)).toISOString(), csrfToken: result.rows[0].csrf_token };
   }
 
   @Delete('sessions/current')
@@ -152,6 +169,46 @@ export class IdentityController {
     const count = await this.database.query(`SELECT count(*)::int AS total FROM account ${where}`, values);
     const rows = await this.database.query(`SELECT * FROM account ${where} ORDER BY created_at DESC LIMIT $${values.length + 1} OFFSET $${values.length + 2}`, [...values, pageSize, page * pageSize]);
     return { items: rows.rows.map(present), page, pageSize, total: count.rows[0].total };
+  }
+
+  @Post('accounts')
+  async createAccount(@Req() request: Request, @Body() body: Record<string, unknown>) {
+    await this.session(request, 'ADMINISTRADOR', true);
+    const personId = typeof body.personId === 'string' ? body.personId.trim() : '';
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const password = typeof body.temporaryPassword === 'string' ? body.temporaryPassword : '';
+    if (!/^\d+$/.test(personId) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !this.validRole(body.role) || password.length < 8 || password.length > 128) {
+      throw new UnprocessableEntityException({ code: 'VALIDATION_ERROR', message: 'Revisa persona, correo, rol y contraseña temporal (mínimo ocho caracteres).' });
+    }
+    const serviceUrl = process.env.PEOPLE_SERVICE_URL;
+    const serviceToken = process.env.SERVICE_API_TOKEN;
+    if (!serviceUrl || !serviceToken) throw new ServiceUnavailableException({ code: 'PERSON_SERVICE_UNAVAILABLE', message: 'El servicio de personas no está configurado.' });
+    let person: { status?: string };
+    try {
+      const response = await fetch(`${serviceUrl}/v1/people/${encodeURIComponent(personId)}`, {
+        headers: { 'X-SGA-Service-Token': serviceToken }, signal: AbortSignal.timeout(3_000),
+      });
+      if (response.status === 404) throw new NotFoundException({ code: 'PERSON_NOT_FOUND', message: 'La persona no existe.' });
+      if (!response.ok) throw new ServiceUnavailableException({ code: 'PERSON_SERVICE_UNAVAILABLE', message: 'El servicio de personas no está disponible.' });
+      person = await response.json() as { status?: string };
+    } catch (error) {
+      if (error instanceof NotFoundException || error instanceof ServiceUnavailableException) throw error;
+      throw new ServiceUnavailableException({ code: 'PERSON_SERVICE_UNAVAILABLE', message: 'No fue posible validar la persona.' });
+    }
+    if (person.status !== 'ACTIVO') throw new NotFoundException({ code: 'PERSON_NOT_FOUND', message: 'La persona no existe o está inactiva.' });
+    const salt = randomBytes(16).toString('hex');
+    const hash = await this.database.hashPassword(password, salt);
+    try {
+      const result = await this.database.query(
+        `INSERT INTO account(person_id,email,password_hash,password_salt,role,status,must_change_password)
+         VALUES($1,$2,$3,$4,$5,'ACTIVO',TRUE) RETURNING *`,
+        [personId, email, hash, salt, body.role],
+      );
+      return present(result.rows[0]);
+    } catch (error) {
+      if ((error as { code?: string }).code === '23505') throw new ConflictException({ code: 'ACCOUNT_ALREADY_EXISTS', message: 'El correo o la persona ya tiene una cuenta de acceso.' });
+      throw error;
+    }
   }
 
   @Get('roles')
