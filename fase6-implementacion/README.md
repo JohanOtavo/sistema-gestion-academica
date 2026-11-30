@@ -6,10 +6,12 @@ carpetas históricas como fuente de requisitos y trazabilidad.
 
 ## Estado actual
 
-**Etapa 1 — plataforma dockerizada en curso.** La arquitectura y el stack están registrados en sus
-ADR. Ya existe la base ejecutable NestJS/React y Docker Compose separa gateway, tres servicios, web
-y bases lógicas de PostgreSQL. Las operaciones de negocio se habilitan por servicio en las etapas
-siguientes.
+**Etapa 1 — plataforma dockerizada en curso.** La base ejecutable está desplegada con Compose. El
+servicio de identidad administra sesiones y cuentas; people-service ofrece registro, búsqueda,
+edición e inactivación lógica de personas. La marca institucional se guarda por instalación. El
+restablecimiento por correo opera con SMTP configurable; períodos y cursos tienen sus primeras
+operaciones administrativas. Matrículas, listas, calificaciones y paneles académicos siguen en
+implementación.
 
 ## Estructura
 

@@ -43,6 +43,14 @@ services:
       DATABASE_NAME: sga_identity
       DATABASE_USER: sga_identity
       DATABASE_PASSWORD: ${IDENTITY_DB_PASSWORD:?Define IDENTITY_DB_PASSWORD en .env}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      BOOTSTRAP_ADMIN_PERSON_ID: ${BOOTSTRAP_ADMIN_PERSON_ID:-}
+      PEOPLE_SERVICE_URL: http://people-service:3000
+      SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
+      SMTP_URL: ${SMTP_URL:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:8088}
     depends_on:
       postgres:
         condition: service_healthy
@@ -74,6 +82,8 @@ services:
       DATABASE_NAME: sga_people
       DATABASE_USER: sga_people
       DATABASE_PASSWORD: ${PEOPLE_DB_PASSWORD:?Define PEOPLE_DB_PASSWORD en .env}
+      SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
+      IDENTITY_SERVICE_URL: http://identity-service:3000
     depends_on:
       postgres:
         condition: service_healthy
@@ -105,6 +115,8 @@ services:
       DATABASE_NAME: sga_academic
       DATABASE_USER: sga_academic
       DATABASE_PASSWORD: ${ACADEMIC_DB_PASSWORD:?Define ACADEMIC_DB_PASSWORD en .env}
+      PEOPLE_SERVICE_URL: http://people-service:3000
+      SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
     depends_on:
       postgres:
         condition: service_healthy

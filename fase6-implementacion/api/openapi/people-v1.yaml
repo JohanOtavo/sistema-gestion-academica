@@ -1,0 +1,128 @@
+openapi: 3.1.0
+info:
+  title: SGA — Personas
+  version: 1.0.0
+  description: API administrativa de personas; el gateway valida sesión, rol y CSRF.
+servers:
+  - url: /v1/people
+tags:
+  - name: Personas
+paths:
+  /:
+    get:
+      tags: [Personas]
+      operationId: listarPersonas
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: search, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: category, in: query, schema: { type: string, enum: [ESTUDIANTE, DOCENTE] } }
+        - { name: status, in: query, schema: { type: string, enum: [ACTIVO, INACTIVO] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Página de personas filtrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, pageSize, total]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Person' } }
+                  page: { type: integer }
+                  pageSize: { type: integer }
+                  total: { type: integer }
+    post:
+      tags: [Personas]
+      operationId: crearPersona
+      security: [{ sessionCookie: [] }]
+      parameters: [{ $ref: '#/components/parameters/CsrfToken' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonInput' }
+      responses:
+        '201': { description: Persona creada., content: { application/json: { schema: { $ref: '#/components/schemas/Person' } } } }
+        '409': { description: Documento o correo ya registrado. }
+        '422': { description: Datos inválidos. }
+  /{personId}:
+    get:
+      tags: [Personas]
+      operationId: consultarPersona
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: personId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Persona consultada., content: { application/json: { schema: { $ref: '#/components/schemas/Person' } } } }
+        '404': { description: Persona no encontrada. }
+    patch:
+      tags: [Personas]
+      operationId: actualizarPersona
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: personId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfToken' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PersonInput' }
+      responses:
+        '200': { description: Persona actualizada., content: { application/json: { schema: { $ref: '#/components/schemas/Person' } } } }
+        '404': { description: Persona no encontrada. }
+        '409': { description: Documento o correo ya registrado. }
+  /{personId}/status:
+    patch:
+      tags: [Personas]
+      operationId: cambiarEstadoPersona
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: personId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfToken' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [ACTIVO, INACTIVO] }
+      responses:
+        '200': { description: Estado actualizado., content: { application/json: { schema: { $ref: '#/components/schemas/Person' } } } }
+        '404': { description: Persona no encontrada. }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: SGA_SESSION
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema: { type: string, minLength: 32 }
+  schemas:
+    PersonInput:
+      type: object
+      additionalProperties: false
+      required: [documentType, documentNumber, firstNames, lastNames, email, category]
+      properties:
+        documentType: { type: string, enum: [CC, TI, CE, PA] }
+        documentNumber: { type: string, minLength: 1, maxLength: 20 }
+        firstNames: { type: string, minLength: 1, maxLength: 60 }
+        lastNames: { type: string, minLength: 1, maxLength: 60 }
+        email: { type: string, format: email, maxLength: 120 }
+        phone: { type: [string, 'null'], maxLength: 20 }
+        category: { type: string, enum: [ESTUDIANTE, DOCENTE] }
+    Person:
+      allOf:
+        - { $ref: '#/components/schemas/PersonInput' }
+        - type: object
+          required: [personId, displayName, status, createdAt]
+          properties:
+            personId: { type: string }
+            displayName: { type: string }
+            status: { type: string, enum: [ACTIVO, INACTIVO] }
+            createdAt: { type: string, format: date-time }
