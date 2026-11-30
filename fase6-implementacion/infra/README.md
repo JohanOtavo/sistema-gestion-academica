@@ -23,7 +23,8 @@ Copy-Item .env.example .env
 Los valores del ejemplo son exclusivamente locales. Cambia las credenciales y define los tres campos
 `BOOTSTRAP_ADMIN_*` antes del primer arranque: la primera cuenta se crea solo si no hay una cuenta con
 ese correo y debe cambiar su contraseña en el primer ingreso. Los cambios posteriores de esas
-variables no alteran una cuenta ya creada.
+variables no alteran una cuenta ya creada. `SERVICE_API_TOKEN` debe ser aleatorio y privado; permite
+comunicación de confianza entre servicios y se comparte solo en el entorno interno de Compose.
 
 Construye y levanta todos los servicios:
 

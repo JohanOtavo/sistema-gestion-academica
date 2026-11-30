@@ -47,6 +47,7 @@ services:
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       BOOTSTRAP_ADMIN_PERSON_ID: ${BOOTSTRAP_ADMIN_PERSON_ID:-}
       PEOPLE_SERVICE_URL: http://people-service:3000
+      SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
     depends_on:
       postgres:
         condition: service_healthy
@@ -78,6 +79,8 @@ services:
       DATABASE_NAME: sga_people
       DATABASE_USER: sga_people
       DATABASE_PASSWORD: ${PEOPLE_DB_PASSWORD:?Define PEOPLE_DB_PASSWORD en .env}
+      SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
+      IDENTITY_SERVICE_URL: http://identity-service:3000
     depends_on:
       postgres:
         condition: service_healthy

@@ -7,9 +7,9 @@ carpetas históricas como fuente de requisitos y trazabilidad.
 ## Estado actual
 
 **Etapa 1 — plataforma dockerizada en curso.** La base ejecutable está desplegada con Compose. El
-servicio de identidad ya administra sesiones, cambio de contraseña, consulta/cambio de rol y estado de
-cuentas; además, guarda marca institucional por instalación. El alta de cuentas, el correo de
-restablecimiento, el módulo de personas y los dominios académicos siguen en implementación.
+servicio de identidad administra sesiones y cuentas; people-service ofrece registro, búsqueda,
+edición e inactivación lógica de personas. La marca institucional se guarda por instalación. El
+restablecimiento por correo y los dominios académicos siguen en implementación.
 
 ## Estructura
 
