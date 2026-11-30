@@ -8,5 +8,8 @@ la elegibilidad, la duplicidad y el cupo en una transacción local (RF-20 a RF-4
 la nota definitiva y la consulta de resultados permanecen en el mismo límite de dominio (RF-37,
 RF-45 a RF-51).
 
-Las referencias a usuarios/personas usan IDs externos, sin FKs entre bases. No se extraerá matrícula
+Períodos y cursos ya cuentan con registro, consulta, edición e inactivación/publicación. PostgreSQL
+impone un solo período activo y códigos de curso únicos por período; el servicio valida docente
+activo, créditos y cupo. Las referencias a usuarios/personas usan IDs externos, sin FKs entre bases.
+No se extraerá matrícula
 sin un diseño explícito de reservas/idempotencia/compensación y una revisión de RNF-15.

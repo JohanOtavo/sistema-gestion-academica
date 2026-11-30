@@ -1,0 +1,165 @@
+openapi: 3.1.0
+info:
+  title: SGA — Oferta académica
+  version: 1.0.0
+  description: Administración de períodos y cursos. El gateway exige sesión administradora y CSRF.
+servers:
+  - url: /v1/academic
+paths:
+  /periods:
+    get:
+      operationId: listarPeriodos
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [PLANEADO, ACTIVO, CERRADO] } }
+      responses:
+        '200': { description: Períodos registrados., content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Period' } } } } } }
+    post:
+      operationId: crearPeriodo
+      security: [{ sessionCookie: [] }]
+      parameters: [{ $ref: '#/components/parameters/CsrfToken' }]
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/PeriodInput' } }
+      responses:
+        '201': { description: Período creado., content: { application/json: { schema: { $ref: '#/components/schemas/Period' } } } }
+        '409': { description: Código repetido o ya existe otro período activo. }
+        '422': { description: Datos inválidos. }
+  /periods/{periodId}:
+    patch:
+      operationId: actualizarPeriodo
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: periodId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfToken' }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/PeriodInput' } }
+      responses:
+        '200': { description: Período actualizado., content: { application/json: { schema: { $ref: '#/components/schemas/Period' } } } }
+        '404': { description: Período no encontrado. }
+  /periods/{periodId}/status:
+    patch:
+      operationId: cambiarEstadoPeriodo
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: periodId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfToken' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties: { status: { type: string, enum: [PLANEADO, ACTIVO, CERRADO] } }
+      responses:
+        '200': { description: Estado actualizado. }
+        '409': { description: Ya existe un período activo. }
+  /courses:
+    get:
+      operationId: listarCursos
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: periodId, in: query, schema: { type: string } }
+        - { name: status, in: query, schema: { type: string, enum: [CREADO, DISPONIBLE, INACTIVO] } }
+        - { name: search, in: query, schema: { type: string, maxLength: 80 } }
+      responses:
+        '200': { description: Cursos con el período asociado., content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Course' } } } } } }
+    post:
+      operationId: crearCurso
+      security: [{ sessionCookie: [] }]
+      parameters: [{ $ref: '#/components/parameters/CsrfToken' }]
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/CourseInput' } }
+      responses:
+        '201': { description: Curso creado., content: { application/json: { schema: { $ref: '#/components/schemas/Course' } } } }
+        '409': { description: Código repetido en el período o período cerrado. }
+        '422': { description: Datos inválidos. }
+  /courses/{courseId}:
+    patch:
+      operationId: actualizarCurso
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfToken' }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: '#/components/schemas/CourseInput' } }
+      responses:
+        '200': { description: Curso actualizado., content: { application/json: { schema: { $ref: '#/components/schemas/Course' } } } }
+        '409': { description: El cupo no puede quedar por debajo de matrículas confirmadas. }
+  /courses/{courseId}/status:
+    patch:
+      operationId: cambiarEstadoCurso
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfToken' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties: { status: { type: string, enum: [CREADO, DISPONIBLE, INACTIVO] } }
+      responses:
+        '200': { description: Estado actualizado. }
+        '409': { description: El período todavía no está activo. }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: SGA_SESSION
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema: { type: string, minLength: 32 }
+  schemas:
+    PeriodInput:
+      type: object
+      additionalProperties: false
+      required: [code, name, startDate, endDate]
+      properties:
+        code: { type: string, minLength: 1, maxLength: 10 }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+    Period:
+      allOf:
+        - { $ref: '#/components/schemas/PeriodInput' }
+        - type: object
+          required: [periodId, status]
+          properties:
+            periodId: { type: string }
+            status: { type: string, enum: [PLANEADO, ACTIVO, CERRADO] }
+    CourseInput:
+      type: object
+      additionalProperties: false
+      required: [periodId, code, name, credits, capacity]
+      properties:
+        periodId: { type: string }
+        teacherPersonId: { type: [string, 'null'] }
+        code: { type: string, minLength: 1, maxLength: 15 }
+        name: { type: string, minLength: 1, maxLength: 80 }
+        credits: { type: integer, minimum: 1, maximum: 10 }
+        capacity: { type: integer, minimum: 1 }
+    Course:
+      allOf:
+        - { $ref: '#/components/schemas/CourseInput' }
+        - type: object
+          required: [courseId, enrolled, status, createdAt]
+          properties:
+            courseId: { type: string }
+            enrolled: { type: integer, minimum: 0 }
+            status: { type: string, enum: [CREADO, DISPONIBLE, INACTIVO] }
+            createdAt: { type: string, format: date-time }
