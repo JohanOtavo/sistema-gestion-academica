@@ -9,7 +9,9 @@ carpetas históricas como fuente de requisitos y trazabilidad.
 **Etapa 1 — plataforma dockerizada en curso.** La base ejecutable está desplegada con Compose. El
 servicio de identidad administra sesiones y cuentas; people-service ofrece registro, búsqueda,
 edición e inactivación lógica de personas. La marca institucional se guarda por instalación. El
-restablecimiento por correo y los dominios académicos siguen en implementación.
+restablecimiento por correo opera con SMTP configurable; períodos y cursos tienen sus primeras
+operaciones administrativas. Matrículas, listas, calificaciones y paneles académicos siguen en
+implementación.
 
 ## Estructura
 
