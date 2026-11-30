@@ -27,18 +27,18 @@ referencia, no como autorización para crear dependencias entre las bases de los
 
 ```text
 sistema-gestion-academica/
-├── api/                         Gateway y contratos HTTP/OpenAPI
-├── app/
-│   ├── identity-service/        Cuentas, autenticación y seguridad
-│   ├── people-service/          Personas, estudiantes y docentes
-│   └── academic-service/        Oferta, matrícula y calificaciones
-├── docs/
-│   ├── adr/                     Decisiones de arquitectura
-│   ├── arquitectura/            Diseño, diagramas y etapas de Fase 6
-│   └── seguimiento/             Seguimiento del proyecto
-├── infra/                       Docker Compose, PostgreSQL y despliegues
-├── page/                        Interfaz web adaptable
-├── tool/                        Scripts repetibles de desarrollo y operación
+├── fase6-implementacion/
+│   ├── api/                     Gateway y contratos HTTP/OpenAPI
+│   ├── app/
+│   │   ├── identity-service/    Cuentas, autenticación y seguridad
+│   │   ├── people-service/      Personas, estudiantes y docentes
+│   │   └── academic-service/    Oferta, matrícula y calificaciones
+│   ├── docs/
+│   │   ├── adr/                 ADR específicos de implementación
+│   │   └── arquitectura/        Diseño, diagramas y etapas
+│   ├── infra/                   Docker Compose, PostgreSQL y despliegues
+│   ├── page/                    Interfaz web adaptable
+│   └── tool/                    Scripts repetibles de desarrollo y operación
 ├── fase1-epicas-historias/      Evidencia histórica de análisis
 ├── fase2-requerimientos/
 ├── fase3-modelado-uml/
@@ -48,7 +48,7 @@ sistema-gestion-academica/
 
 Las carpetas de fases 1–5 se conservan como documentación de origen y trazabilidad. No se trasladan
 ni renombran en esta primera etapa. `fase5-mockup/prototipo/` es la versión web del prototipo, no el
-frontend de producción; la aplicación nueva se desarrollará bajo `page/`.
+frontend de producción; la aplicación nueva se desarrollará bajo `fase6-implementacion/page/`.
 
 ## 3. Límites de servicio
 
@@ -110,10 +110,10 @@ un ADR, pruebas de concurrencia y revisión de los criterios RNF-15 antes de sep
 
 ## 7. Referencias
 
-- [ADR-003: autorización en el servidor](../adr/ADR-003-autorizacion-en-servidor.md)
-- [ADR-005: arquitectura en tres capas](../adr/ADR-005-arquitectura-en-capas.md)
-- [ADR-008: conjunto tecnológico pendiente](../adr/ADR-008-stack-tecnologico.md)
-- [ADR-009: PostgreSQL](../adr/ADR-009-motor-postgresql.md)
+- [ADR-003: autorización en el servidor](../../../docs/adr/ADR-003-autorizacion-en-servidor.md)
+- [ADR-005: arquitectura en tres capas](../../../docs/adr/ADR-005-arquitectura-en-capas.md)
+- [ADR-008: conjunto tecnológico pendiente](../../../docs/adr/ADR-008-stack-tecnologico.md)
+- [ADR-009: PostgreSQL](../../../docs/adr/ADR-009-motor-postgresql.md)
 - [ADR-013: propuesta de arquitectura](../adr/ADR-013-arquitectura-microservicios.md)
-- [Fase 2: requisitos](../../fase2-requerimientos/fase2-requerimientos.md)
-- [Fase 4: modelo de datos y scripts](../../fase4-base-de-datos/fase4-base-de-datos.md)
+- [Fase 2: requisitos](../../../fase2-requerimientos/fase2-requerimientos.md)
+- [Fase 4: modelo de datos y scripts](../../../fase4-base-de-datos/fase4-base-de-datos.md)
