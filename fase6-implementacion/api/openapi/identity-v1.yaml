@@ -1,0 +1,700 @@
+openapi: 3.1.0
+info:
+  title: SGA — Identidad y cuentas
+  version: 1.0.0
+  description: >-
+    Contrato público del gateway para autenticación, cuentas y roles. Los cambios de
+    autorización se aplican en cada operación del servidor; la interfaz no sustituye
+    esos controles.
+servers:
+  - url: /v1
+    description: Gateway del SGA
+tags:
+  - name: Sesiones
+  - name: Cuentas
+  - name: Roles
+  - name: Contraseñas
+paths:
+  /sessions:
+    post:
+      tags: [Sesiones]
+      operationId: iniciarSesion
+      summary: Iniciar sesión
+      description: >-
+        Acepta únicamente cuentas activas. Ante correo inexistente, contraseña incorrecta
+        o cuenta inactiva responde con el mismo error genérico. La sesión se mantiene en
+        el servidor y se entrega como cookie HttpOnly; nunca se devuelve la contraseña.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '201':
+          description: Sesión creada.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/SessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/InvalidCredentials'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /sessions/current:
+    delete:
+      tags: [Sesiones]
+      operationId: cerrarSesion
+      summary: Cerrar la sesión actual
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: Sesión invalidada en el servidor.
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/ExpiredSessionCookie'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /sessions/me:
+    get:
+      tags: [Sesiones]
+      operationId: consultarSesionActual
+      summary: Consultar identidad y rol de la sesión actual
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Sesión vigente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /accounts:
+    get:
+      tags: [Cuentas]
+      operationId: listarCuentas
+      summary: Consultar y filtrar cuentas
+      description: >-
+        Operación exclusiva del rol ADMINISTRADOR. personDisplayName es una proyección
+        compuesta por el gateway con el people-service; identity-service solo expone personId.
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: email
+          in: query
+          description: Búsqueda parcial sin distinguir mayúsculas.
+          schema:
+            type: string
+            maxLength: 254
+        - name: role
+          in: query
+          schema:
+            $ref: '#/components/schemas/Role'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AccountStatus'
+        - name: mustChangePassword
+          in: query
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Página de cuentas según los filtros indicados.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountPage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Cuentas]
+      operationId: crearCuenta
+      summary: Crear cuenta para una persona existente
+      description: >-
+        Operación exclusiva del rol ADMINISTRADOR. La cuenta inicia activa, con cambio
+        obligatorio de contraseña. La credencial temporal se genera fuera de la respuesta
+        y se entrega por el canal institucional configurado. El identificador de persona es
+        opaco y no crea una clave foránea entre servicios.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountRequest'
+      responses:
+        '201':
+          description: Cuenta creada.
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/PersonNotFound'
+        '409':
+          $ref: '#/components/responses/EmailAlreadyRegistered'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /accounts/{accountId}:
+    get:
+      tags: [Cuentas]
+      operationId: consultarCuenta
+      summary: Consultar una cuenta
+      description: Operación exclusiva del rol ADMINISTRADOR.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Cuenta consultada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /accounts/{accountId}/role:
+    patch:
+      tags: [Cuentas]
+      operationId: cambiarRolCuenta
+      summary: Cambiar el rol de una cuenta
+      description: >-
+        Operación exclusiva del rol ADMINISTRADOR. El nuevo rol se usa en la siguiente
+        sesión iniciada por la cuenta.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [role]
+              properties:
+                role:
+                  $ref: '#/components/schemas/Role'
+      responses:
+        '200':
+          description: Rol actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /accounts/{accountId}/status:
+    patch:
+      tags: [Cuentas]
+      operationId: cambiarEstadoCuenta
+      summary: Activar o inactivar una cuenta
+      description: >-
+        Operación exclusiva del rol ADMINISTRADOR. Al inactivar, bloquea nuevas sesiones
+        e invalida las sesiones existentes. No borra la cuenta ni su historial.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status:
+                  $ref: '#/components/schemas/AccountStatus'
+      responses:
+        '200':
+          description: Estado actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/AccountNotFound'
+        '409':
+          $ref: '#/components/responses/InvalidStateTransition'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /roles:
+    get:
+      tags: [Roles]
+      operationId: listarRolesAsignables
+      summary: Consultar roles asignables
+      description: >-
+        Operación exclusiva del rol ADMINISTRADOR. Devuelve el catálogo fijo de roles del MVP
+        para poblar formularios. Los roles no tienen CRUD: el modelo aprobado admite
+        ADMINISTRADOR, DOCENTE y ESTUDIANTE.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Catálogo fijo de roles.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/RoleOption'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /me/password:
+    patch:
+      tags: [Contraseñas]
+      operationId: cambiarMiContrasena
+      summary: Cambiar la contraseña propia
+      description: Exige la contraseña actual y una nueva de al menos ocho caracteres.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword:
+                  type: string
+                  format: password
+                  writeOnly: true
+                newPassword:
+                  type: string
+                  format: password
+                  minLength: 8
+                  writeOnly: true
+      responses:
+        '204':
+          description: Contraseña actualizada.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /password-reset-requests:
+    post:
+      tags: [Contraseñas]
+      operationId: solicitarRestablecimiento
+      summary: Solicitar enlace para restablecer contraseña
+      description: >-
+        Responde igual si el correo existe o no. Acepta como máximo tres solicitudes por
+        cuenta en una hora; las solicitudes excedentes conservan la misma respuesta genérica
+        y no envían otro enlace. El límite por IP puede responder 429 sin consultar la cuenta.
+        El enlace vence a los treinta minutos y solo se puede usar una vez.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 254
+      responses:
+        '202':
+          description: >-
+            Solicitud recibida. Este mismo estado y cuerpo se devuelve exista o no una
+            cuenta activa asociada al correo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericAccepted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /password-resets:
+    post:
+      tags: [Contraseñas]
+      operationId: confirmarRestablecimiento
+      summary: Fijar contraseña nueva con un enlace válido
+      description: >-
+        Consume el enlace de un solo uso, actualiza la contraseña e invalida los demás
+        enlaces y sesiones abiertas de la cuenta.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [token, newPassword]
+              properties:
+                token:
+                  type: string
+                  minLength: 32
+                  writeOnly: true
+                newPassword:
+                  type: string
+                  format: password
+                  minLength: 8
+                  writeOnly: true
+      responses:
+        '204':
+          description: Contraseña restablecida y sesiones anteriores cerradas.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '410':
+          description: Enlace vencido, usado o inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: SGA_SESSION
+      description: >-
+        Identificador de sesión opaco, guardado y validado en el servidor. La cookie se
+        entrega con HttpOnly, Secure fuera de desarrollo y SameSite=Lax; inactividad máxima
+        de treinta minutos.
+  parameters:
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+    Page:
+      name: page
+      in: query
+      description: Página basada en cero.
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    PageSize:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: Token CSRF de la sesión; se valida junto con el origen de la solicitud.
+      schema:
+        type: string
+        minLength: 32
+  headers:
+    SessionCookie:
+      description: Cookie de sesión HttpOnly, Secure y SameSite=Lax.
+      schema:
+        type: string
+    ExpiredSessionCookie:
+      description: El servidor invalida la sesión y expira la cookie.
+      schema:
+        type: string
+  schemas:
+    Role:
+      type: string
+      enum: [ADMINISTRADOR, DOCENTE, ESTUDIANTE]
+    AccountStatus:
+      type: string
+      enum: [ACTIVO, INACTIVO]
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          writeOnly: true
+    Session:
+      type: object
+      additionalProperties: false
+      required: [accountId, personId, email, role, mustChangePassword, expiresAt, csrfToken]
+      properties:
+        accountId:
+          type: string
+        personId:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/Role'
+        mustChangePassword:
+          type: boolean
+        expiresAt:
+          type: string
+          format: date-time
+        csrfToken:
+          type: string
+          minLength: 32
+          description: Token anti-CSRF que el cliente conserva en memoria para solicitudes de escritura.
+    Account:
+      type: object
+      additionalProperties: false
+      required: [accountId, personId, email, role, status, mustChangePassword, createdAt]
+      properties:
+        accountId:
+          type: string
+        personId:
+          type: string
+        personDisplayName:
+          type: [string, 'null']
+          description: Proyección agregada por el gateway desde people-service.
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/Role'
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        mustChangePassword:
+          type: boolean
+        lastAccessAt:
+          type: [string, 'null']
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    CreateAccountRequest:
+      type: object
+      additionalProperties: false
+      required: [personId, email, role]
+      properties:
+        personId:
+          type: string
+          description: Identificador opaco de la persona en people-service.
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          $ref: '#/components/schemas/Role'
+    AccountPage:
+      type: object
+      additionalProperties: false
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
+        page:
+          type: integer
+          minimum: 0
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    RoleOption:
+      type: object
+      additionalProperties: false
+      required: [code, label]
+      properties:
+        code:
+          $ref: '#/components/schemas/Role'
+        label:
+          type: string
+    GenericAccepted:
+      type: object
+      additionalProperties: false
+      required: [message]
+      properties:
+        message:
+          type: string
+          const: Si el correo corresponde a una cuenta activa, recibirá instrucciones.
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [code, message, traceId]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        traceId:
+          type: string
+          format: uuid
+        details:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [field, issue]
+            properties:
+              field:
+                type: string
+              issue:
+                type: string
+  responses:
+    BadRequest:
+      description: Solicitud inválida.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    InvalidCredentials:
+      description: Credenciales inválidas o cuenta no disponible.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unauthenticated:
+      description: Sesión ausente, vencida o revocada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Forbidden:
+      description: El rol no está autorizado para esta operación.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    AccountNotFound:
+      description: Cuenta no encontrada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    PersonNotFound:
+      description: Persona no encontrada o inactiva.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    EmailAlreadyRegistered:
+      description: El correo ya está registrado (RN-02).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    ValidationError:
+      description: Uno o más campos no cumplen las reglas de validación.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    InvalidStateTransition:
+      description: Cambio de estado no permitido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    TooManyRequests:
+      description: Se alcanzó el límite de solicitudes permitido.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    ServerError:
+      description: Error inesperado. traceId permite correlación sin exponer datos sensibles.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
