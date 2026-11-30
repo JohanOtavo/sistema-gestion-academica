@@ -8,6 +8,7 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
 
 - Contrastar estructura, reglas, restricciones, diagramas y scripts de Fases 1–5.
 - Proponer límites iniciales, convenciones del monorepo y despliegue de bajo costo.
+- Preparar la [propuesta de stack](propuesta-stack-fase6.md) para cerrar ADR-008.
 - Mantener pendiente el lenguaje/framework hasta registrar la decisión en ADR-008.
 - Entregable: análisis, diagrama, mapa de carpetas, ADR-013 y hoja de ruta.
 
