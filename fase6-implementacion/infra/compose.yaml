@@ -43,6 +43,10 @@ services:
       DATABASE_NAME: sga_identity
       DATABASE_USER: sga_identity
       DATABASE_PASSWORD: ${IDENTITY_DB_PASSWORD:?Define IDENTITY_DB_PASSWORD en .env}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      BOOTSTRAP_ADMIN_PERSON_ID: ${BOOTSTRAP_ADMIN_PERSON_ID:-}
+      PEOPLE_SERVICE_URL: http://people-service:3000
     depends_on:
       postgres:
         condition: service_healthy

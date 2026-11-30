@@ -20,6 +20,11 @@ valores son solo para desarrollo y no deben reutilizarse en un despliegue:
 Copy-Item .env.example .env
 ```
 
+Los valores del ejemplo son exclusivamente locales. Cambia las credenciales y define los tres campos
+`BOOTSTRAP_ADMIN_*` antes del primer arranque: la primera cuenta se crea solo si no hay una cuenta con
+ese correo y debe cambiar su contraseña en el primer ingreso. Los cambios posteriores de esas
+variables no alteran una cuenta ya creada.
+
 Construye y levanta todos los servicios:
 
 ```powershell
@@ -31,8 +36,8 @@ docker compose --env-file .env -f infra/compose.yaml ps
 - Gateway: <http://localhost:8080/health/ready>
 - PostgreSQL: solo enlazado a `127.0.0.1` en el puerto configurable `POSTGRES_PORT`.
 
-El comando `ps` muestra el estado de salud de cada contenedor. Las migraciones de dominio se
-incorporarán por servicio en las siguientes etapas; por ahora, las bases lógicas se crean vacías.
+El comando `ps` muestra el estado de salud de cada contenedor. `identity-service` crea su esquema
+idempotente al iniciar; las migraciones de personas y dominio académico se agregan en sus etapas.
 
 ## Operación y datos
 
