@@ -1,5 +1,7 @@
 # ADR-013: Arquitectura inicial de microservicios para la Fase 6
 
+> **Supersedida para el stack y la organización de código por la [ADR-014](../../../docs/adr/ADR-014-springboot-react-native-repos.md).** Los límites de dominio y la consistencia transaccional documentados aquí siguen vigentes.
+
 - **Estado:** Propuesta
 - **Fecha:** 2026-11-30
 - **Decidido por:** por revisar

@@ -1,6 +1,6 @@
 # Propuesta de stack para la Fase 6
 
-**Estado:** aceptada; decisión registrada en ADR-008
+**Estado:** supersedida por ADR-014 (Spring Boot, React Native y repositorios independientes)
 **Fecha:** 2026-11-30  
 **ADR relacionado:** [ADR-008 — conjunto tecnológico](../../../docs/adr/ADR-008-stack-tecnologico.md)
 

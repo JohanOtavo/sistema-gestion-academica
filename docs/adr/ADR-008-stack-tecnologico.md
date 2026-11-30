@@ -1,6 +1,6 @@
 # ADR-008: Conjunto tecnológico de construcción
 
-- **Estado:** Aceptada
+- **Estado:** Supersedida por [ADR-014](ADR-014-springboot-react-native-repos.md)
 - **Fecha:** 2026-11-30
 - **Decidido por:** Jannier Johan Otavo
 - **Relacionado con:** ADR-001, ADR-002, ADR-005, ADR-009, RE-03, RE-05, RE-06, RG-5, RNF-15, RNF-24, RNF-26
