@@ -13,6 +13,8 @@ Contratos HTTP/OpenAPI versionados y gateway de entrada del sistema.
 
 - [Identidad y cuentas, versión 1](openapi/identity-v1.yaml): sesiones, cuentas, asignación de
   roles y cambio/restablecimiento de contraseña.
+- [Personas, versión 1](openapi/people-v1.yaml): búsqueda, registro, edición e inactivación lógica
+  de estudiantes y docentes.
 
 El gateway es una aplicación NestJS independiente. Enruta `/v1/people/**` a `people-service`,
 `/v1/academic/**` a `academic-service` y las demás rutas versionadas a `identity-service`. Propaga
