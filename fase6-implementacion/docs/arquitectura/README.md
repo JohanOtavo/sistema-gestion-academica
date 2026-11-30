@@ -13,6 +13,7 @@ estructura de código vive dentro de `fase6-implementacion/`, con `api/`, `app/`
 
 ## Estado
 
-**Etapa 0 — análisis y estructura inicial.** El repositorio contiene documentación, modelos de datos,
-prototipo Figma y una versión web estática de Fase 5; aún no tiene backend funcional. La selección de
-lenguaje y framework permanece pendiente en [ADR-008](../../../docs/adr/ADR-008-stack-tecnologico.md).
+**Etapa 1 — plataforma dockerizada en curso.** La decisión de stack está aceptada en
+[ADR-008](../../../docs/adr/ADR-008-stack-tecnologico.md). El proyecto arranca desde imágenes Docker
+independientes para la web, gateway y tres servicios; las operaciones del MVP se incorporarán por
+etapas.

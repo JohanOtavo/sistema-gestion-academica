@@ -6,9 +6,10 @@ carpetas históricas como fuente de requisitos y trazabilidad.
 
 ## Estado actual
 
-**Etapa 0 — análisis y estructura inicial.** Aquí están documentados los límites de los servicios,
-las decisiones propuestas y la hoja de ruta. El lenguaje y el framework siguen pendientes de ADR-008;
-no se ha añadido código ejecutable hasta cerrar esa decisión.
+**Etapa 1 — plataforma dockerizada en curso.** La arquitectura y el stack están registrados en sus
+ADR. Ya existe la base ejecutable NestJS/React y Docker Compose separa gateway, tres servicios, web
+y bases lógicas de PostgreSQL. Las operaciones de negocio se habilitan por servicio en las etapas
+siguientes.
 
 ## Estructura
 

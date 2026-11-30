@@ -1,7 +1,8 @@
 # app/
 
 Servicios de dominio independientes del sistema. Cada servicio contiene su lógica, sus migraciones,
-su contrato interno y sus credenciales de persistencia.
+su contrato interno y sus credenciales de persistencia. PostgreSQL prueba la conectividad en
+`/health/ready`; la ruta `/health/live` solo informa que el proceso está activo.
 
 | Servicio | Propiedad |
 |---|---|
@@ -9,5 +10,6 @@ su contrato interno y sus credenciales de persistencia.
 | [people-service](people-service/README.md) | Personas, estudiantes y docentes |
 | [academic-service](academic-service/README.md) | Oferta, cupos, matrícula, notas y auditoría académica |
 
-El lenguaje y framework siguen pendientes en ADR-008. No se creó un esqueleto fuente que luego haya
-que reemplazar: cada etapa añadirá archivos ejecutables después de decidir el stack.
+Los tres servicios tienen una aplicación NestJS independiente, una conexión PostgreSQL con
+credencial propia y endpoints `/health/live` y `/health/ready`. Cada etapa agrega después sus
+operaciones y migraciones de dominio.
