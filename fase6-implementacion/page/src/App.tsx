@@ -4,8 +4,10 @@ import type { FormEvent } from 'react';
 type View = 'login' | 'reset';
 type Message = { kind: 'error' | 'success'; text: string } | null;
 type ActiveSession = { accountId: string; personId: string; email: string; role: string; mustChangePassword: boolean; csrfToken: string };
-type Account = { accountId: string; personId: string; email: string; role: string; status: string; mustChangePassword: boolean; lastAccessAt: string | null; createdAt: string };
+type Account = { accountId: string; personId: string; personDisplayName?: string | null; email: string; role: string; status: string; mustChangePassword: boolean; lastAccessAt: string | null; createdAt: string };
 type Brand = { institutionName: string; logoUrl: string | null; primaryColor: string; accentColor: string };
+type Person = { personId: string; documentType: string; documentNumber: string; firstNames: string; lastNames: string; displayName: string; email: string; phone: string | null; category: string; status: string; createdAt: string };
+type PersonForm = { documentType: string; documentNumber: string; firstNames: string; lastNames: string; email: string; phone: string; category: string };
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
 
@@ -19,8 +21,15 @@ export default function App() {
   const [activeSession, setActiveSession] = useState<ActiveSession | null>(null);
   const [brand, setBrand] = useState<Brand>({ institutionName: 'SGA · Grupo 6', logoUrl: null, primaryColor: '#183153', accentColor: '#25B8B0' });
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [section, setSection] = useState<'accounts' | 'branding'>('accounts');
+  const [people, setPeople] = useState<Person[]>([]);
+  const [section, setSection] = useState<'accounts' | 'people' | 'branding'>('accounts');
   const [accountSearch, setAccountSearch] = useState('');
+  const [personSearch, setPersonSearch] = useState('');
+  const [personDraft, setPersonDraft] = useState<PersonForm>({ documentType: 'CC', documentNumber: '', firstNames: '', lastNames: '', email: '', phone: '', category: 'ESTUDIANTE' });
+  const [editingPersonId, setEditingPersonId] = useState<string | null>(null);
+  const [showPersonForm, setShowPersonForm] = useState(false);
+  const [showAccountForm, setShowAccountForm] = useState(false);
+  const [accountDraft, setAccountDraft] = useState({ personId: '', email: '', role: 'ESTUDIANTE', temporaryPassword: '' });
   const [panelMessage, setPanelMessage] = useState('');
 
   useEffect(() => {
@@ -36,7 +45,12 @@ export default function App() {
 
   useEffect(() => {
     if (!activeSession || activeSession.role !== 'ADMINISTRADOR' || activeSession.mustChangePassword) return;
-    fetch(`${API_BASE}/accounts`, { credentials: 'include' }).then((response) => response.ok ? response.json() : null).then((data) => data && setAccounts(data.items)).catch(() => undefined);
+    Promise.all([fetch(`${API_BASE}/accounts`, { credentials: 'include' }), fetch(`${API_BASE}/people`, { credentials: 'include' })]).then(async ([accountResponse, peopleResponse]) => {
+      const accountData = accountResponse.ok ? await accountResponse.json() : null;
+      const peopleData = peopleResponse.ok ? await peopleResponse.json() : null;
+      if (peopleData) setPeople(peopleData.items);
+      if (accountData) setAccounts(accountData.items.map((account: Account) => ({ ...account, personDisplayName: peopleData?.items.find((person: Person) => person.personId === account.personId)?.displayName ?? null })));
+    }).catch(() => undefined);
   }, [activeSession]);
 
   async function api(path: string, init: RequestInit = {}) {
@@ -51,9 +65,57 @@ export default function App() {
 
   async function loadAccounts(search = accountSearch) {
     try {
-      const data = await api(`/accounts?email=${encodeURIComponent(search)}`);
-      setAccounts(data.items);
+      const [data, peopleData] = await Promise.all([api(`/accounts?email=${encodeURIComponent(search)}`), api('/people')]);
+      setAccounts(data.items.map((account: Account) => ({ ...account, personDisplayName: peopleData.items.find((person: Person) => person.personId === account.personId)?.displayName ?? null })));
+      setPeople(peopleData.items);
     } catch (error) { setPanelMessage(error instanceof Error ? error.message : 'Error al cargar cuentas.'); }
+  }
+
+  async function loadPeople(search = personSearch) {
+    try {
+      const data = await api(`/people?search=${encodeURIComponent(search)}`);
+      setPeople(data.items);
+    } catch (error) { setPanelMessage(error instanceof Error ? error.message : 'Error al cargar personas.'); }
+  }
+
+  async function savePerson(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    try {
+      const method = editingPersonId ? 'PATCH' : 'POST';
+      const path = editingPersonId ? `/people/${editingPersonId}` : '/people';
+      await api(path, { method, body: JSON.stringify({ ...personDraft, phone: personDraft.phone || null }) });
+      setPanelMessage(editingPersonId ? 'Persona actualizada.' : 'Persona registrada.');
+      setPersonDraft({ documentType: 'CC', documentNumber: '', firstNames: '', lastNames: '', email: '', phone: '', category: 'ESTUDIANTE' });
+      setEditingPersonId(null);
+      setShowPersonForm(false);
+      await loadPeople();
+    } catch (error) { setPanelMessage(error instanceof Error ? error.message : 'No se pudo guardar la persona.'); }
+  }
+
+  async function createAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    try {
+      await api('/accounts', { method: 'POST', body: JSON.stringify(accountDraft) });
+      setPanelMessage('Cuenta creada. Comparte la contraseña temporal por el canal institucional; el usuario deberá cambiarla al ingresar.');
+      setAccountDraft({ personId: '', email: '', role: 'ESTUDIANTE', temporaryPassword: '' });
+      setShowAccountForm(false);
+      await loadAccounts();
+    } catch (error) { setPanelMessage(error instanceof Error ? error.message : 'No se pudo crear la cuenta.'); }
+  }
+
+  async function editPerson(person: Person) {
+    setPersonDraft({ documentType: person.documentType, documentNumber: person.documentNumber, firstNames: person.firstNames, lastNames: person.lastNames, email: person.email, phone: person.phone ?? '', category: person.category });
+    setEditingPersonId(person.personId);
+    setShowPersonForm(true);
+  }
+
+  async function updatePersonStatus(person: Person) {
+    try {
+      await api(`/people/${person.personId}/status`, { method: 'PATCH', body: JSON.stringify({ status: person.status === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO' }) });
+      setPanelMessage('Estado de la persona actualizado.');
+      await loadPeople();
+      if (person.status === 'ACTIVO') await loadAccounts();
+    } catch (error) { setPanelMessage(error instanceof Error ? error.message : 'No se pudo cambiar el estado.'); }
   }
 
   async function saveBrand(event: FormEvent<HTMLFormElement>) {
@@ -84,13 +146,19 @@ export default function App() {
     if (activeSession.mustChangePassword) return <main className="admin-shell"><section className="settings-card"><p className="eyebrow">SEGURIDAD DE LA CUENTA</p><h1>Actualiza tu contraseña</h1><p>Este es tu primer ingreso. Define una contraseña personal para continuar.</p><form className="settings-form" onSubmit={async (event) => { event.preventDefault(); const form = new FormData(event.currentTarget); try { await api('/me/password', { method: 'PATCH', body: JSON.stringify({ currentPassword: String(form.get('currentPassword')), newPassword: String(form.get('newPassword')) }) }); setActiveSession({ ...activeSession, mustChangePassword: false }); setPanelMessage('Contraseña actualizada.'); if (activeSession.role === 'ADMINISTRADOR') await loadAccounts(); } catch (error) { setPanelMessage(error instanceof Error ? error.message : 'No se pudo cambiar la contraseña.'); } }}><label>Contraseña temporal<input name="currentPassword" type="password" required autoComplete="current-password" /></label><label>Nueva contraseña<input name="newPassword" type="password" minLength={8} required autoComplete="new-password" /></label><p className="panel-message" role="status">{panelMessage}</p><button className="submit-button">Guardar y continuar</button></form></section></main>;
     return <main className="admin-shell">
       <header className="admin-topbar"><a className="admin-brand" href="#inicio">{brand.logoUrl ? <img src={brand.logoUrl} alt="" /> : <span className="brand-mark">{brand.institutionName.charAt(0).toUpperCase()}</span>}<strong>{brand.institutionName}</strong><small>Administración</small></a><div className="admin-user"><span>{activeSession.role}</span><b>{activeSession.email}</b><button onClick={signOut}>Cerrar sesión</button></div></header>
-      <div className="admin-layout"><aside className="admin-sidebar"><p>PERSONAS</p><button className={section === 'accounts' ? 'selected' : ''} onClick={() => { setSection('accounts'); void loadAccounts(); }}>Cuentas y roles</button><p>INSTITUCIÓN</p><button className={section === 'branding' ? 'selected' : ''} onClick={() => setSection('branding')}>Identidad visual</button><p>MI CUENTA</p><button onClick={() => setPanelMessage('Usa “Cambiar contraseña” desde la sección de cuenta.')}>Seguridad</button></aside>
+      <div className="admin-layout"><aside className="admin-sidebar"><p>PERSONAS</p><button className={section === 'people' ? 'selected' : ''} onClick={() => { setSection('people'); void loadPeople(); }}>Estudiantes y docentes</button><button className={section === 'accounts' ? 'selected' : ''} onClick={() => { setSection('accounts'); void loadAccounts(); }}>Cuentas y roles</button><p>INSTITUCIÓN</p><button className={section === 'branding' ? 'selected' : ''} onClick={() => setSection('branding')}>Identidad visual</button><p>MI CUENTA</p><button onClick={() => setPanelMessage('El cambio de contraseña se ofrece durante el primer ingreso.')}>Seguridad</button></aside>
         <section className="admin-content">{section === 'accounts' ? <>
-          <div className="page-heading"><div><span className="breadcrumb">Panel › Cuentas y roles</span><h1>Cuentas de acceso</h1><p>Administra accesos, roles y estado institucional.</p></div><button className="button-primary" onClick={() => setPanelMessage('Para crear una cuenta, primero registra a la persona en el módulo Personas.')}>＋ Nueva cuenta</button></div>
+          <div className="page-heading"><div><span className="breadcrumb">Panel › Cuentas y roles</span><h1>Cuentas de acceso</h1><p>Administra accesos, roles y estado institucional.</p></div><button className="button-primary" onClick={async () => { await loadPeople(''); setShowAccountForm(true); }}>＋ Nueva cuenta</button></div>
           <div className="notice"><strong>ⓘ Las contraseñas no se pueden consultar, solo restablecer.</strong><span>El sistema guarda únicamente su resumen criptográfico (ADR-007).</span></div>
           <form className="account-filters" onSubmit={(event) => { event.preventDefault(); void loadAccounts(); }}><label>Buscar por correo<input type="search" value={accountSearch} onChange={(event) => setAccountSearch(event.target.value)} placeholder="nombre@institucion.edu.co" /></label><label>Rol<select onChange={(event) => { const value = event.target.value; void api(`/accounts?email=${encodeURIComponent(accountSearch)}${value ? `&role=${value}` : ''}`).then((data) => setAccounts(data.items)); }}><option value="">Todos</option><option value="ADMINISTRADOR">Administrador</option><option value="DOCENTE">Docente</option><option value="ESTUDIANTE">Estudiante</option></select></label><label>Primer ingreso<select onChange={(event) => { const value = event.target.value; void api(`/accounts?email=${encodeURIComponent(accountSearch)}${value ? `&mustChangePassword=${value}` : ''}`).then((data) => setAccounts(data.items)); }}><option value="">Todos</option><option value="true">Pendiente</option><option value="false">Completado</option></select></label><button className="filter-button">Filtrar</button></form>
-          <p className="account-count">{accounts.length} cuentas encontradas</p><div className="account-table-wrap"><table className="account-table"><thead><tr><th>Correo</th><th>Persona</th><th>Rol</th><th>Último acceso</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{accounts.map((account) => <tr key={account.accountId}><td data-label="Correo">{account.email}</td><td data-label="Persona">{account.personId}</td><td data-label="Rol"><select aria-label={`Rol de ${account.email}`} value={account.role} onChange={(event) => void updateAccount(account, { role: event.target.value })}><option value="ADMINISTRADOR">Administrador</option><option value="DOCENTE">Docente</option><option value="ESTUDIANTE">Estudiante</option></select></td><td data-label="Último acceso">{account.lastAccessAt ? new Date(account.lastAccessAt).toLocaleString('es-CO') : 'Nunca'}</td><td data-label="Estado"><span className={`status-pill ${account.status === 'ACTIVO' ? 'active' : 'inactive'}`}>{account.status === 'ACTIVO' ? 'Activa' : 'Inactiva'}{account.mustChangePassword ? ' · Temporal' : ''}</span></td><td data-label="Acciones"><button className="link-action" onClick={() => void updateAccount(account, { status: account.status === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO' })}>{account.status === 'ACTIVO' ? 'Inactivar' : 'Activar'}</button></td></tr>)}</tbody></table>{accounts.length === 0 && <p className="empty-state">No hay cuentas para mostrar. Ajusta los filtros o registra personas.</p>}</div>
-          <div className="notice secondary"><strong>El usuario puede restablecer su contraseña por sí mismo.</strong><span>En el siguiente bloque se conecta el envío de instrucciones al correo institucional.</span></div>
+          <p className="account-count">{accounts.length} cuentas encontradas</p><div className="account-table-wrap"><table className="account-table"><thead><tr><th>Correo</th><th>Persona</th><th>Rol</th><th>Último acceso</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{accounts.map((account) => <tr key={account.accountId}><td data-label="Correo">{account.email}</td><td data-label="Persona">{account.personDisplayName ?? account.personId}</td><td data-label="Rol"><select aria-label={`Rol de ${account.email}`} value={account.role} onChange={(event) => void updateAccount(account, { role: event.target.value })}><option value="ADMINISTRADOR">Administrador</option><option value="DOCENTE">Docente</option><option value="ESTUDIANTE">Estudiante</option></select></td><td data-label="Último acceso">{account.lastAccessAt ? new Date(account.lastAccessAt).toLocaleString('es-CO') : 'Nunca'}</td><td data-label="Estado"><span className={`status-pill ${account.status === 'ACTIVO' ? 'active' : 'inactive'}`}>{account.status === 'ACTIVO' ? 'Activa' : 'Inactiva'}{account.mustChangePassword ? ' · Temporal' : ''}</span></td><td data-label="Acciones"><button className="link-action" onClick={() => void updateAccount(account, { status: account.status === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO' })}>{account.status === 'ACTIVO' ? 'Inactivar' : 'Activar'}</button></td></tr>)}</tbody></table>{accounts.length === 0 && <p className="empty-state">No hay cuentas para mostrar. Ajusta los filtros o registra personas.</p>}</div>
+          {showAccountForm && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowAccountForm(false); }}><section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="account-form-title"><button className="modal-close" type="button" onClick={() => setShowAccountForm(false)} aria-label="Cerrar">×</button><p className="eyebrow">NUEVO ACCESO</p><h2 id="account-form-title">Crear cuenta</h2><p>Elige una persona activa y asigna su rol institucional.</p><form className="settings-form" onSubmit={createAccount}><label>Persona<select required value={accountDraft.personId} onChange={(event) => { const selected = people.find((item) => item.personId === event.target.value); setAccountDraft({ ...accountDraft, personId: event.target.value, email: selected?.email ?? '', role: selected?.category ?? 'ESTUDIANTE' }); }}><option value="">Selecciona una persona</option>{people.filter((person) => person.status === 'ACTIVO').map((person) => <option key={person.personId} value={person.personId}>{person.displayName} · {person.documentNumber}</option>)}</select></label><label>Correo de acceso<input required type="email" maxLength={254} value={accountDraft.email} onChange={(event) => setAccountDraft({ ...accountDraft, email: event.target.value })} /></label><label>Rol<select value={accountDraft.role} onChange={(event) => setAccountDraft({ ...accountDraft, role: event.target.value })}><option value="ADMINISTRADOR">Administrador</option><option value="DOCENTE">Docente</option><option value="ESTUDIANTE">Estudiante</option></select></label><label>Contraseña temporal<input required type="password" minLength={8} maxLength={128} autoComplete="new-password" value={accountDraft.temporaryPassword} onChange={(event) => setAccountDraft({ ...accountDraft, temporaryPassword: event.target.value })} /><small>Se almacena como hash. Comparte la contraseña por el canal institucional y solicita que la cambien al ingresar.</small></label><p className="panel-message" role="status">{panelMessage}</p><button className="submit-button">Crear cuenta <span>→</span></button></form></section></div>}
+          <div className="notice secondary"><strong>El usuario puede restablecer su contraseña por sí mismo.</strong><span>El envío automatizado de enlaces requiere configurar el correo institucional.</span></div>
+        </> : section === 'people' ? <>
+          <div className="page-heading"><div><span className="breadcrumb">Panel › Personas</span><h1>Estudiantes y docentes</h1><p>Registra y actualiza datos institucionales sin eliminar el historial.</p></div><button className="button-primary" onClick={() => { setEditingPersonId(null); setPersonDraft({ documentType: 'CC', documentNumber: '', firstNames: '', lastNames: '', email: '', phone: '', category: 'ESTUDIANTE' }); setShowPersonForm((visible) => !visible); }}>＋ Nueva persona</button></div>
+          <form className="account-filters person-search" onSubmit={(event) => { event.preventDefault(); void loadPeople(); }}><label>Buscar por nombre, correo o documento<input type="search" value={personSearch} onChange={(event) => setPersonSearch(event.target.value)} placeholder="Nombre o número de documento" /></label><label>Tipo de persona<select onChange={(event) => { const value = event.target.value; void api(`/people?search=${encodeURIComponent(personSearch)}${value ? `&category=${value}` : ''}`).then((data) => setPeople(data.items)); }}><option value="">Todos</option><option value="ESTUDIANTE">Estudiante</option><option value="DOCENTE">Docente</option></select></label><button className="filter-button">Buscar</button></form>
+          {showPersonForm && <form className="person-form-card" onSubmit={savePerson}><div className="person-form-heading"><div><p className="eyebrow">REGISTRO INSTITUCIONAL</p><h2>{editingPersonId ? 'Editar persona' : 'Nueva persona'}</h2></div><button type="button" className="link-action" onClick={() => setShowPersonForm(false)}>Cancelar</button></div><div className="person-form-grid"><label>Tipo de documento<select value={personDraft.documentType} onChange={(event) => setPersonDraft({ ...personDraft, documentType: event.target.value })}><option value="CC">Cédula</option><option value="TI">Tarjeta de identidad</option><option value="CE">Cédula de extranjería</option><option value="PA">Pasaporte</option></select></label><label>Número de documento<input required maxLength={20} value={personDraft.documentNumber} onChange={(event) => setPersonDraft({ ...personDraft, documentNumber: event.target.value })} /></label><label>Nombres<input required maxLength={60} value={personDraft.firstNames} onChange={(event) => setPersonDraft({ ...personDraft, firstNames: event.target.value })} /></label><label>Apellidos<input required maxLength={60} value={personDraft.lastNames} onChange={(event) => setPersonDraft({ ...personDraft, lastNames: event.target.value })} /></label><label>Correo<input required type="email" maxLength={120} value={personDraft.email} onChange={(event) => setPersonDraft({ ...personDraft, email: event.target.value })} /></label><label>Teléfono<input maxLength={20} value={personDraft.phone} onChange={(event) => setPersonDraft({ ...personDraft, phone: event.target.value })} /></label><label>Categoría<select value={personDraft.category} onChange={(event) => setPersonDraft({ ...personDraft, category: event.target.value })}><option value="ESTUDIANTE">Estudiante</option><option value="DOCENTE">Docente</option></select></label></div><button className="button-primary">{editingPersonId ? 'Guardar cambios' : 'Registrar persona'}</button></form>}
+          <p className="account-count">{people.length} personas encontradas</p><div className="account-table-wrap"><table className="account-table"><thead><tr><th>Documento</th><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{people.map((person) => <tr key={person.personId}><td data-label="Documento">{person.documentType} · {person.documentNumber}</td><td data-label="Nombre">{person.displayName}</td><td data-label="Correo">{person.email}</td><td data-label="Tipo">{person.category === 'DOCENTE' ? 'Docente' : 'Estudiante'}</td><td data-label="Estado"><span className={`status-pill ${person.status === 'ACTIVO' ? 'active' : 'inactive'}`}>{person.status === 'ACTIVO' ? 'Activa' : 'Inactiva'}</span></td><td data-label="Acciones"><button className="link-action" onClick={() => void editPerson(person)}>Editar</button><button className="link-action" onClick={() => void updatePersonStatus(person)}>{person.status === 'ACTIVO' ? 'Inactivar' : 'Activar'}</button></td></tr>)}</tbody></table>{people.length === 0 && <p className="empty-state">Todavía no hay personas registradas.</p>}</div>
         </> : <>
           <div className="page-heading"><div><span className="breadcrumb">Panel › Institución</span><h1>Identidad visual</h1><p>Personaliza la experiencia con la marca de cada institución.</p></div></div>
           <form className="settings-card settings-form" onSubmit={saveBrand}><div><p className="eyebrow">PERSONALIZACIÓN DEL PORTAL</p><h2>Marca institucional</h2><p>Estos ajustes se aplican a toda esta instalación del sistema.</p></div><label>Nombre de la institución<input maxLength={100} required value={brand.institutionName} onChange={(event) => setBrand({ ...brand, institutionName: event.target.value })} /></label><label>URL del logo<input maxLength={500} type="url" placeholder="https://institucion.edu.co/logo.svg" value={brand.logoUrl ?? ''} onChange={(event) => setBrand({ ...brand, logoUrl: event.target.value || null })} /><small>Usa una URL HTTPS o una ruta local de imagen.</small></label><div className="color-fields"><label>Color principal<input type="color" value={brand.primaryColor} onChange={(event) => setBrand({ ...brand, primaryColor: event.target.value })} /><code>{brand.primaryColor}</code></label><label>Color de acento<input type="color" value={brand.accentColor} onChange={(event) => setBrand({ ...brand, accentColor: event.target.value })} /><code>{brand.accentColor}</code></label></div><div className="brand-preview" style={{ background: `linear-gradient(130deg, ${brand.primaryColor}, #152339)` }}><span className="preview-logo">{brand.logoUrl ? <img src={brand.logoUrl} alt="Vista previa del logo" /> : brand.institutionName.slice(0, 1).toUpperCase()}</span><div><small>VISTA PREVIA</small><strong>{brand.institutionName || 'Nombre institucional'}</strong><span>Portal de gestión académica</span></div><button type="button" style={{ background: brand.accentColor }}>Ingresar</button></div><p className="panel-message" role="status">{panelMessage}</p><button className="submit-button">Guardar identidad institucional <span>→</span></button></form>

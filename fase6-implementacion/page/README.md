@@ -1,8 +1,8 @@
 # page/
 
 Aplicación web React/TypeScript de producción para los roles administrador, docente y estudiante.
-La aplicación ofrece acceso, cambio obligatorio en primer ingreso, vista de cuentas/roles para el
-administrador y configuración de nombre, logo y paleta institucional. Consume el gateway de `api/`
+La aplicación ofrece acceso, cambio obligatorio en primer ingreso, vistas administrativas de
+personas y cuentas/roles, y configuración de nombre, logo y paleta institucional. Consume el gateway de `api/`
 y no conecta directamente con PostgreSQL ni con bases internas. Vite la compila y Nginx sirve los
 archivos estáticos dentro de su contenedor.
 
