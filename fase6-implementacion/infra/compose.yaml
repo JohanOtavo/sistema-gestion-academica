@@ -1,0 +1,186 @@
+name: sga-fase6
+
+services:
+  postgres:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sga_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Define POSTGRES_ADMIN_PASSWORD en .env}
+      POSTGRES_DB: postgres
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?Define IDENTITY_DB_PASSWORD en .env}
+      PEOPLE_DB_PASSWORD: ${PEOPLE_DB_PASSWORD:?Define PEOPLE_DB_PASSWORD en .env}
+      ACADEMIC_DB_PASSWORD: ${ACADEMIC_DB_PASSWORD:?Define ACADEMIC_DB_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    networks: [backend]
+    security_opt:
+      - no-new-privileges:true
+
+  identity-service:
+    image: sga-identity-service:local
+    build:
+      context: ..
+      dockerfile: infra/docker/nest-service.Dockerfile
+      args:
+        WORKSPACE: "@sga/identity-service"
+        APP_PATH: app/identity-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: sga_identity
+      DATABASE_USER: sga_identity
+      DATABASE_PASSWORD: ${IDENTITY_DB_PASSWORD:?Define IDENTITY_DB_PASSWORD en .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 15s
+    networks: [backend]
+    init: true
+    security_opt:
+      - no-new-privileges:true
+
+  people-service:
+    image: sga-people-service:local
+    build:
+      context: ..
+      dockerfile: infra/docker/nest-service.Dockerfile
+      args:
+        WORKSPACE: "@sga/people-service"
+        APP_PATH: app/people-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: sga_people
+      DATABASE_USER: sga_people
+      DATABASE_PASSWORD: ${PEOPLE_DB_PASSWORD:?Define PEOPLE_DB_PASSWORD en .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 15s
+    networks: [backend]
+    init: true
+    security_opt:
+      - no-new-privileges:true
+
+  academic-service:
+    image: sga-academic-service:local
+    build:
+      context: ..
+      dockerfile: infra/docker/nest-service.Dockerfile
+      args:
+        WORKSPACE: "@sga/academic-service"
+        APP_PATH: app/academic-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: sga_academic
+      DATABASE_USER: sga_academic
+      DATABASE_PASSWORD: ${ACADEMIC_DB_PASSWORD:?Define ACADEMIC_DB_PASSWORD en .env}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 15s
+    networks: [backend]
+    init: true
+    security_opt:
+      - no-new-privileges:true
+
+  api-gateway:
+    image: sga-api-gateway:local
+    build:
+      context: ..
+      dockerfile: infra/docker/nest-service.Dockerfile
+      args:
+        WORKSPACE: "@sga/gateway"
+        APP_PATH: api/gateway
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      IDENTITY_SERVICE_URL: http://identity-service:3000
+      PEOPLE_SERVICE_URL: http://people-service:3000
+      ACADEMIC_SERVICE_URL: http://academic-service:3000
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:3000"
+    depends_on:
+      identity-service:
+        condition: service_healthy
+      people-service:
+        condition: service_healthy
+      academic-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 10s
+    networks: [backend, edge]
+    init: true
+    security_opt:
+      - no-new-privileges:true
+
+  page:
+    image: sga-page:local
+    build:
+      context: ..
+      dockerfile: infra/docker/page.Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8088}:8080"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5s
+    networks: [edge]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  postgres_data:
+
+networks:
+  backend:
+    internal: true
+  edge:
