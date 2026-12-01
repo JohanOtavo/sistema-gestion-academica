@@ -2,7 +2,7 @@
 
 La arquitectura objetivo mantiene repositorios independientes para el cliente y cada API. El gateway y los tres servicios de dominio usan Spring Boot; la aplicación multiplataforma usa React Native con Expo y React Native Web. PostgreSQL 16 proporciona una base lógica y un usuario separado por servicio. Docker Compose orquesta el entorno sin convertir los repositorios en un monolito.
 
-Hay dos archivos Compose durante la migración. `compose.spring.yaml` ejecuta la arquitectura nueva. `compose.yaml` conserva la aplicación NestJS/React previa como referencia funcional mientras se portan sus módulos. Los servicios Spring actuales son esqueletos de infraestructura y salud; sus endpoints de negocio se implementan por etapas.
+Hay dos archivos Compose durante la migración. `compose.spring.yaml` ejecuta la arquitectura nueva. `compose.yaml` conserva la aplicación NestJS/React previa como referencia funcional mientras se portan sus módulos. Identidad ya gestiona sesiones, cuentas, roles y marca; personas y academia siguen en migración.
 
 ## Requisitos
 
@@ -21,6 +21,7 @@ Copy-Item .env.example .env
 ```
 
 Los valores del ejemplo son solo para desarrollo. Cambia las credenciales antes de cualquier despliegue. Las contraseñas se leen desde `.env`, ignorado por Git; en producción usa el gestor de secretos institucional.
+`SPRING_APP_PUBLIC_URL` debe coincidir con el origen web desde el que se usa la app; el servicio lo valida en las escrituras protegidas con CSRF.
 
 ## Pila objetivo Spring Boot + React Native
 
