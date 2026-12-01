@@ -112,6 +112,44 @@ paths:
       responses:
         '200': { description: Estado actualizado. }
         '409': { description: El período todavía no está activo. }
+  /courses/{courseId}/enrollments:
+    get:
+      operationId: listarMatriculasDelCurso
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: courseId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Lista de clase e historial de matrículas., content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Enrollment' } } } } } }
+    post:
+      operationId: matricularEstudiante
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfToken' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [studentPersonId]
+              properties: { studentPersonId: { type: string } }
+      responses:
+        '201': { description: Matrícula confirmada., content: { application/json: { schema: { $ref: '#/components/schemas/Enrollment' } } } }
+        '404': { description: Curso o estudiante no encontrado. }
+        '409': { description: Curso no disponible, sin cupo o matrícula duplicada. }
+        '422': { description: Estudiante inactivo o datos inválidos. }
+  /enrollments/{enrollmentId}/cancel:
+    patch:
+      operationId: cancelarMatricula
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: enrollmentId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfToken' }
+      responses:
+        '200': { description: Matrícula cancelada y cupo liberado. }
+        '404': { description: Matrícula no encontrada. }
+        '409': { description: Matrícula ya cancelada. }
 components:
   securitySchemes:
     sessionCookie:
@@ -163,3 +201,13 @@ components:
             enrolled: { type: integer, minimum: 0 }
             status: { type: string, enum: [CREADO, DISPONIBLE, INACTIVO] }
             createdAt: { type: string, format: date-time }
+    Enrollment:
+      type: object
+      required: [enrollmentId, courseId, studentPersonId, status, enrolledAt]
+      properties:
+        enrollmentId: { type: string }
+        courseId: { type: string }
+        studentPersonId: { type: string }
+        status: { type: string, enum: [ACTIVA, CANCELADA] }
+        enrolledAt: { type: string, format: date-time }
+        cancelledAt: { type: [string, 'null'], format: date-time }

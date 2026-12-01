@@ -54,6 +54,82 @@ export class AcademicController {
     }
   }
 
+  private async validateStudent(personId: string): Promise<void> {
+    const peopleUrl = process.env.PEOPLE_SERVICE_URL;
+    const token = process.env.SERVICE_API_TOKEN;
+    if (!peopleUrl || !token) throw new ServiceUnavailableException({ code: 'PEOPLE_SERVICE_UNAVAILABLE', message: 'No fue posible validar al estudiante.' });
+    try {
+      const response = await fetch(`${peopleUrl}/v1/people/${encodeURIComponent(personId)}`, {
+        headers: { 'X-SGA-Service-Token': token }, signal: AbortSignal.timeout(3_000),
+      });
+      if (response.status === 404) throw new NotFoundException({ code: 'STUDENT_NOT_FOUND', message: 'No se encontró al estudiante.' });
+      if (!response.ok) throw new ServiceUnavailableException({ code: 'PEOPLE_SERVICE_UNAVAILABLE', message: 'El servicio de personas no está disponible.' });
+      const student = await response.json() as { category?: string; status?: string };
+      if (student.category !== 'ESTUDIANTE' || student.status !== 'ACTIVO') throw new UnprocessableEntityException({ code: 'STUDENT_NOT_ACTIVE', message: 'Selecciona un estudiante activo.' });
+    } catch (error) {
+      if (error instanceof NotFoundException || error instanceof ServiceUnavailableException || error instanceof UnprocessableEntityException) throw error;
+      throw new ServiceUnavailableException({ code: 'PEOPLE_SERVICE_UNAVAILABLE', message: 'No fue posible validar al estudiante.' });
+    }
+  }
+
+  @Get('courses/:courseId/enrollments')
+  async listEnrollments(@Req() request: Request) {
+    this.authorize(request);
+    const courseId = this.id(request, 'courseId');
+    const result = await this.database.query(
+      `SELECT e.id,e.course_id,e.student_person_id,e.status,e.enrolled_at,e.cancelled_at
+       FROM enrollment e WHERE e.course_id=$1 ORDER BY e.enrolled_at DESC,e.id DESC`, [courseId],
+    );
+    return { items: result.rows.map((row) => ({
+      enrollmentId: String(row.id), courseId: String(row.course_id), studentPersonId: String(row.student_person_id),
+      status: String(row.status), enrolledAt: new Date(String(row.enrolled_at)).toISOString(),
+      cancelledAt: row.cancelled_at ? new Date(String(row.cancelled_at)).toISOString() : null,
+    })) };
+  }
+
+  @Post('courses/:courseId/enrollments')
+  async createEnrollment(@Req() request: Request, @Body() body: Record<string, unknown>) {
+    this.authorize(request);
+    const courseId = this.id(request, 'courseId');
+    const studentPersonId = typeof body.studentPersonId === 'string' ? body.studentPersonId.trim() : '';
+    if (!/^\d+$/.test(studentPersonId)) throw new UnprocessableEntityException({ code: 'VALIDATION_ERROR', message: 'Selecciona un estudiante válido.' });
+    await this.validateStudent(studentPersonId);
+    try {
+      const enrollment = await this.database.transaction(async (client) => {
+        const course = await client.query(
+          `SELECT c.status,c.enrolled,c.capacity,p.status AS period_status
+           FROM course c JOIN academic_period p ON p.id=c.period_id WHERE c.id=$1 FOR UPDATE OF c`, [courseId],
+        );
+        if (!course.rows[0]) throw new NotFoundException({ code: 'COURSE_NOT_FOUND', message: 'No se encontró el curso.' });
+        if (course.rows[0].period_status !== 'ACTIVO' || course.rows[0].status !== 'DISPONIBLE') throw new ConflictException({ code: 'COURSE_NOT_AVAILABLE', message: 'Solo se permiten matrículas en cursos disponibles del período activo.' });
+        const existing = await client.query('SELECT id FROM enrollment WHERE course_id=$1 AND student_person_id=$2 AND status=\'ACTIVA\'', [courseId, studentPersonId]);
+        if (existing.rowCount) throw new ConflictException({ code: 'ENROLLMENT_EXISTS', message: 'El estudiante ya está matriculado en este curso.' });
+        const capacity = await client.query('UPDATE course SET enrolled=enrolled+1,updated_at=now() WHERE id=$1 AND enrolled<capacity RETURNING id', [courseId]);
+        if (!capacity.rowCount) throw new ConflictException({ code: 'COURSE_FULL', message: 'El curso alcanzó su cupo máximo.' });
+        const result = await client.query('INSERT INTO enrollment(course_id,student_person_id) VALUES($1,$2) RETURNING *', [courseId, studentPersonId]);
+        return result.rows[0];
+      });
+      return { enrollmentId: String(enrollment.id), courseId: String(enrollment.course_id), studentPersonId: String(enrollment.student_person_id), status: String(enrollment.status), enrolledAt: new Date(String(enrollment.enrolled_at)).toISOString(), cancelledAt: null };
+    } catch (error) {
+      if ((error as { code?: string }).code === '23505') throw new ConflictException({ code: 'ENROLLMENT_EXISTS', message: 'El estudiante ya está matriculado en este curso.' });
+      throw error;
+    }
+  }
+
+  @Patch('enrollments/:enrollmentId/cancel')
+  async cancelEnrollment(@Req() request: Request) {
+    this.authorize(request);
+    const enrollmentId = this.id(request, 'enrollmentId');
+    return this.database.transaction(async (client) => {
+      const current = await client.query('SELECT course_id,status FROM enrollment WHERE id=$1 FOR UPDATE', [enrollmentId]);
+      if (!current.rows[0]) throw new NotFoundException({ code: 'ENROLLMENT_NOT_FOUND', message: 'No se encontró la matrícula.' });
+      if (current.rows[0].status === 'CANCELADA') throw new ConflictException({ code: 'ENROLLMENT_CANCELLED', message: 'La matrícula ya está cancelada.' });
+      await client.query('UPDATE enrollment SET status=\'CANCELADA\',cancelled_at=now() WHERE id=$1', [enrollmentId]);
+      await client.query('UPDATE course SET enrolled=GREATEST(enrolled-1,0),updated_at=now() WHERE id=$1', [current.rows[0].course_id]);
+      return { enrollmentId, status: 'CANCELADA' };
+    });
+  }
+
   @Get('periods')
   async listPeriods(@Req() request: Request, @Query('status') status?: string) {
     this.authorize(request);

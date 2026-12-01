@@ -10,6 +10,10 @@ RF-45 a RF-51).
 
 Períodos y cursos ya cuentan con registro, consulta, edición e inactivación/publicación. PostgreSQL
 impone un solo período activo y códigos de curso únicos por período; el servicio valida docente
-activo, créditos y cupo. Las referencias a usuarios/personas usan IDs externos, sin FKs entre bases.
-No se extraerá matrícula
-sin un diseño explícito de reservas/idempotencia/compensación y una revisión de RNF-15.
+activo, créditos y cupo. Las matrículas se confirman dentro de una transacción que bloquea el curso,
+valida la disponibilidad del período, evita duplicados y reserva el cupo en el mismo commit. Cancelar
+una matrícula conserva el historial y libera el cupo. Las referencias a personas usan IDs externos,
+sin FKs entre bases.
+
+La lista de clase consulta matrículas activas y canceladas por curso. La interfaz administrativa
+permite seleccionar un curso, matricular estudiantes activos y cancelar una matrícula.

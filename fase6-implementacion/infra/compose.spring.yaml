@@ -1,0 +1,133 @@
+name: sga-spring
+
+services:
+  postgres:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sga_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Define POSTGRES_ADMIN_PASSWORD en .env}
+      POSTGRES_DB: postgres
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?Define IDENTITY_DB_PASSWORD en .env}
+      PEOPLE_DB_PASSWORD: ${PEOPLE_DB_PASSWORD:?Define PEOPLE_DB_PASSWORD en .env}
+      ACADEMIC_DB_PASSWORD: ${ACADEMIC_DB_PASSWORD:?Define ACADEMIC_DB_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:${SPRING_POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - spring_postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    networks: [backend]
+
+  identity-service:
+    image: sga-identity-service:spring
+    build: ../repositories/sga-identity-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 3000
+      DATABASE_URL: jdbc:postgresql://postgres:5432/sga_identity
+      DATABASE_USER: sga_identity
+      DATABASE_PASSWORD: ${IDENTITY_DB_PASSWORD:?Define IDENTITY_DB_PASSWORD en .env}
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/health/ready || exit 1"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 35s
+    networks: [backend]
+
+  people-service:
+    image: sga-people-service:spring
+    build: ../repositories/sga-people-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 3000
+      DATABASE_URL: jdbc:postgresql://postgres:5432/sga_people
+      DATABASE_USER: sga_people
+      DATABASE_PASSWORD: ${PEOPLE_DB_PASSWORD:?Define PEOPLE_DB_PASSWORD en .env}
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/health/ready || exit 1"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 35s
+    networks: [backend]
+
+  academic-service:
+    image: sga-academic-service:spring
+    build: ../repositories/sga-academic-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 3000
+      DATABASE_URL: jdbc:postgresql://postgres:5432/sga_academic
+      DATABASE_USER: sga_academic
+      DATABASE_PASSWORD: ${ACADEMIC_DB_PASSWORD:?Define ACADEMIC_DB_PASSWORD en .env}
+      PEOPLE_SERVICE_URL: http://people-service:3000
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/health/ready || exit 1"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 35s
+    networks: [backend]
+
+  api-gateway:
+    image: sga-api-gateway:spring
+    build: ../repositories/sga-api-gateway
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 3000
+      IDENTITY_SERVICE_URL: http://identity-service:3000
+      PEOPLE_SERVICE_URL: http://people-service:3000
+      ACADEMIC_SERVICE_URL: http://academic-service:3000
+    ports:
+      - "127.0.0.1:${SPRING_API_PORT:-8081}:3000"
+    depends_on:
+      identity-service: { condition: service_healthy }
+      people-service: { condition: service_healthy }
+      academic-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/health/ready || exit 1"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 35s
+    networks: [backend, edge]
+
+  mobile:
+    image: sga-mobile:spring-web
+    build:
+      context: ../repositories/sga-mobile
+      args:
+        EXPO_PUBLIC_API_BASE_URL: /api/v1/identity
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SPRING_WEB_PORT:-8089}:8080"
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+    networks: [edge]
+
+volumes:
+  spring_postgres_data:
+
+networks:
+  backend:
+    internal: true
+  edge:
