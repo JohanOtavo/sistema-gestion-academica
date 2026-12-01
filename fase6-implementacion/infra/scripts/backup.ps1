@@ -8,7 +8,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $composeFile = (Resolve-Path (Join-Path $PSScriptRoot '..\compose.spring.yaml')).Path
-$envPath = (Resolve-Path $EnvFile).Path
+$envPath = [System.IO.Path]::GetFullPath($EnvFile)
 $databases = @('sga_identity', 'sga_people', 'sga_academic')
 
 function Invoke-Compose {
@@ -44,7 +44,8 @@ if ($Action -eq 'Backup') {
     foreach ($database in $databases) {
         $fileName = "$database.dump"
         $containerPath = "/tmp/sga-$stamp-$fileName"
-        Invoke-Compose @('exec', '-T', 'postgres', 'sh', '-c', "pg_dump -U sga_admin -Fc $database > '$containerPath'")
+        $dumpCommand = 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U sga_admin -Fc ' + $database + " > '$containerPath'"
+        Invoke-Compose @('exec', '-T', 'postgres', 'sh', '-c', $dumpCommand)
         try {
             Invoke-Docker @('cp', "${containerId}:$containerPath", (Join-Path $target $fileName))
         } finally {
@@ -83,7 +84,8 @@ foreach ($database in $databases) {
     $containerPath = "/tmp/sga-restore-$database.dump"
     Invoke-Docker @('cp', (Join-Path $restorePath $entry.file), "${containerId}:$containerPath")
     try {
-        Invoke-Compose @('exec', '-T', 'postgres', 'pg_restore', '--clean', '--if-exists', '--no-owner', '-U', $database, '-d', $database, $containerPath)
+        $restoreCommand = 'PGPASSWORD="$POSTGRES_PASSWORD" pg_restore --clean --if-exists --no-owner -U sga_admin --role ' + $database + ' -d ' + $database + ' ' + $containerPath
+        Invoke-Compose @('exec', '-T', 'postgres', 'sh', '-c', $restoreCommand)
     } finally {
         Invoke-Compose @('exec', '-T', 'postgres', 'rm', '-f', $containerPath)
     }
