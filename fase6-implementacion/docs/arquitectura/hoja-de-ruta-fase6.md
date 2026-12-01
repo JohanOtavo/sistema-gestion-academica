@@ -37,11 +37,15 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
 - Implementados: matrícula y cancelación con historial; las operaciones bloquean curso/estudiante para
   respetar cupo, no duplicidad y el límite de cursos. Pendientes las pruebas de concurrencia y fallos.
 
-## Etapa 4 — Notas e interfaz operativa (Sprint 4)
+## Etapa 4 — Notas e interfaz operativa (Sprint 4, base funcional implementada)
 
 - Implementar cortes, registro y modificación de notas, auditoría y cálculo de nota definitiva.
 - Completar flujos web de administrador, docente y estudiante con adaptación desde 360 px.
 - Aplicar catálogo de errores, seguridad, accesibilidad, observabilidad y respaldo/restauración.
+- Implementados: cortes con ponderaciones que suman 100%, registro/corrección atómica con auditoría,
+  nota parcial/final, aprobación desde 3.0 al cerrar el período, promedio ponderado por créditos y
+  rutas de docente/estudiante limitadas por sesión y persona en gateway. La app incluye libro de notas
+  docente, configuración administrativa de cortes y consulta estudiantil con PENDIENTE.
 - Aceptación: un docente solo cambia sus cursos, el estudiante solo ve sus datos, notas y promedio
   corresponden al cálculo manual y el despliegue se reconstruye siguiendo la guía.
 
