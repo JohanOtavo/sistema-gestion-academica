@@ -18,6 +18,10 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
   [propuesta de stack](propuesta-stack-fase6.md).
 - Preparar arranque local reproducible, gateway, PostgreSQL, migraciones y CI básica. La base
   dockerizada de web, gateway y tres servicios ya está en construcción.
+- Implementados: readiness/liveness con Actuator, endpoint de métricas Prometheus etiquetado por
+  servicio, respuestas genéricas para errores inesperados y script de respaldo/restauración con
+  SHA-256 y confirmación explícita antes de reemplazar datos. Queda pendiente el ensayo de restauración
+  en un entorno aislado y la definición del destino institucional de respaldos.
 - Implementar autenticación, roles y permisos de servidor; exponer contratos versionados.
 - Aceptación: instalación limpia documentada, servicio saludable, credenciales no versionadas,
   migración reversible o con procedimiento de recuperación y acceso no autorizado denegado.

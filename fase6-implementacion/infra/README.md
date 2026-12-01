@@ -2,7 +2,7 @@
 
 La arquitectura objetivo mantiene repositorios independientes para el cliente y cada API. El gateway y los tres servicios de dominio usan Spring Boot; la aplicación multiplataforma usa React Native con Expo y React Native Web. PostgreSQL 16 proporciona una base lógica y un usuario separado por servicio. Docker Compose orquesta el entorno sin convertir los repositorios en un monolito.
 
-Hay dos archivos Compose durante la migración. `compose.spring.yaml` ejecuta la arquitectura nueva. `compose.yaml` conserva la aplicación NestJS/React previa como referencia funcional mientras se portan sus módulos. Identidad gestiona sesiones, cuentas, roles y marca; Personas implementa CRUD y sincronización de acceso; Academia gestiona períodos, cursos, cupos, listas y matrículas con validación de Personas.
+Hay dos archivos Compose durante la migración. `compose.spring.yaml` ejecuta la arquitectura nueva. `compose.yaml` conserva la aplicación NestJS/React previa como referencia funcional mientras se portan sus módulos. Identidad gestiona sesiones, cuentas, roles y marca; Personas implementa CRUD y sincronización de acceso; Academia gestiona períodos, cursos, cupos, listas, matrículas y calificaciones con auditoría y resultados por rol.
 
 ## Requisitos
 
@@ -32,6 +32,7 @@ docker compose --env-file .env -f infra/compose.spring.yaml ps
 
 - Web adaptable: <http://localhost:8089>
 - Gateway: <http://localhost:8081/health/ready>
+- Métricas Prometheus del gateway: <http://localhost:8081/actuator/prometheus> (acceso local; endpoints de servicios internos solo dentro de la red Docker).
 - PostgreSQL: enlazado a `127.0.0.1` en el puerto `SPRING_POSTGRES_PORT`.
 
 La app React Native se compila como web para este despliegue local; el proyecto Expo también es la base de las compilaciones móviles. Cada API tiene su propio repositorio Git bajo `repositories/`. Al clonar el orquestador, incluye los repositorios con `git clone --recurse-submodules`.
@@ -57,3 +58,23 @@ docker compose --env-file .env -f infra/compose.spring.yaml down
 ```
 
 `down` conserva los volúmenes. `down -v` elimina permanentemente los datos locales y solo se debe usar para reinicializar el entorno desde cero. El script de creación de roles y bases de datos solo se ejecuta cuando PostgreSQL arranca con un volumen vacío.
+
+Actuator proporciona readiness/liveness y métricas HTTP/DB con etiqueta estática por servicio. Los detalles de salud están ocultos para respuestas públicas; consulta los logs agregados con Compose cuando debas diagnosticar un fallo.
+
+## Respaldo y restauración
+
+Con la pila Spring activa y el `.env` creado, genera un respaldo coherente por base de servicio en formato PostgreSQL custom:
+
+```powershell
+./infra/scripts/backup.ps1
+```
+
+El script guarda `sga_identity`, `sga_people` y `sga_academic` en `infra/backups/<fecha-UTC>/`, crea un manifiesto con SHA-256 y borra los temporales del contenedor al terminar. Conserva la carpeta de respaldo en almacenamiento cifrado fuera del equipo.
+
+Para restaurar, indica una carpeta con `manifest.json` y los tres `.dump`. El script valida los hashes y exige escribir `RESTAURAR` antes de reemplazar los datos:
+
+```powershell
+./infra/scripts/backup.ps1 -Action Restore -BackupPath ./infra/backups/20261201-120000Z
+```
+
+La restauración se aplica a cada base por separado; si se interrumpe, repite la operación desde el mismo respaldo antes de reabrir el sistema.
