@@ -2,7 +2,7 @@
 
 La arquitectura objetivo mantiene repositorios independientes para el cliente y cada API. El gateway y los tres servicios de dominio usan Spring Boot; la aplicación multiplataforma usa React Native con Expo y React Native Web. PostgreSQL 16 proporciona una base lógica y un usuario separado por servicio. Docker Compose orquesta el entorno sin convertir los repositorios en un monolito.
 
-Hay dos archivos Compose durante la migración. `compose.spring.yaml` ejecuta la arquitectura nueva. `compose.yaml` conserva la aplicación NestJS/React previa como referencia funcional mientras se portan sus módulos. Identidad gestiona sesiones, cuentas, roles y marca institucional; Personas implementa CRUD, filtros y sincronización de desactivación con Identidad. El módulo académico continúa en migración.
+Hay dos archivos Compose durante la migración. `compose.spring.yaml` ejecuta la arquitectura nueva. `compose.yaml` conserva la aplicación NestJS/React previa como referencia funcional mientras se portan sus módulos. Identidad gestiona sesiones, cuentas, roles y marca; Personas implementa CRUD y sincronización de acceso; Academia gestiona períodos, cursos, cupos, listas y matrículas con validación de Personas.
 
 ## Requisitos
 
