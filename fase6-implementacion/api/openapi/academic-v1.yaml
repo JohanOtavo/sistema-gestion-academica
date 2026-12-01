@@ -117,7 +117,18 @@ paths:
       operationId: listarCortes
       security: [{ sessionCookie: [] }]
       parameters: [{ name: courseId, in: path, required: true, schema: { type: string } }]
-      responses: { '200': { description: Cortes y pesos definidos para el curso. } }
+      responses:
+        '200':
+          description: Cortes y pesos definidos para el curso; indica si la edición sigue disponible.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, gradeCount, canEdit]
+                properties:
+                  items: { type: array, items: { type: object } }
+                  gradeCount: { type: integer, minimum: 0 }
+                  canEdit: { type: boolean }
     patch:
       operationId: configurarCortes
       description: Solo administración. Los pesos suman exactamente 100% y no se modifican si ya existen notas.

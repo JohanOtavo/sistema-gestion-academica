@@ -50,6 +50,10 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
   nota parcial/final, aprobación desde 3.0 al cerrar el período, promedio ponderado por créditos y
   rutas de docente/estudiante limitadas por sesión y persona en gateway. La app incluye libro de notas
   docente, configuración administrativa de cortes y consulta estudiantil con PENDIENTE.
+- Mejoras añadidas: logout invalida la sesión en servidor; las vistas docente y estudiante toman logo
+  y colores institucionales; controles de notas y ponderaciones tienen nombres accesibles y espacio
+  táctil ampliado; el editor informa y bloquea cambios cuando ya existen notas. La auditoría completa
+  de accesibilidad y navegación con lector de pantalla sigue pendiente.
 - Aceptación: un docente solo cambia sus cursos, el estudiante solo ve sus datos, notas y promedio
   corresponden al cálculo manual y el despliegue se reconstruye siguiendo la guía.
 
