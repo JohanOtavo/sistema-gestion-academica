@@ -9,8 +9,9 @@ carpetas históricas como fuente de requisitos y trazabilidad.
 **Migración de stack en curso.** ADR-014 reemplaza el monorepo NestJS/React por APIs Spring Boot y
 repositorios Git independientes para gateway, identidad, personas, academia y app React Native/Expo.
 Los cinco repositorios ya existen y están conectados aquí como submódulos. `infra/compose.spring.yaml`
-levanta las nuevas imágenes durante la migración; los endpoints de dominio se están portando por
-etapas. El stack previo permanece temporalmente disponible en `infra/compose.yaml`.
+levanta la nueva pila dockerizada. Identidad ya incluye sesiones, cuentas, roles y marca institucional
+con su pantalla React Native/Expo adaptable. Los módulos de personas y academia se portarán por
+etapas; el stack previo permanece temporalmente disponible en `infra/compose.yaml`.
 
 ## Estructura
 
