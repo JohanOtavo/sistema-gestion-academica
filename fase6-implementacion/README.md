@@ -10,9 +10,9 @@ carpetas históricas como fuente de requisitos y trazabilidad.
 repositorios Git independientes para gateway, identidad, personas, academia y app React Native/Expo.
 Los cinco repositorios ya existen y están conectados aquí como submódulos. `infra/compose.spring.yaml`
 levanta la nueva pila dockerizada. Identidad y personas ya exponen operaciones funcionales: sesiones,
-cuentas, roles, marca institucional y CRUD de personas. La app React Native/Expo incluye las pantallas
-de cuentas/roles y personas. El módulo académico se portará en la siguiente etapa; el stack previo
-permanece temporalmente disponible en `infra/compose.yaml`.
+cuentas, roles, marca, CRUD de personas, períodos, cursos, cupos y matrículas. La app React Native/Expo
+incluye estas vistas administrativas. Notas, listados por rol y paneles continúan en desarrollo; el
+stack previo permanece temporalmente disponible en `infra/compose.yaml`.
 
 ## Estructura
 

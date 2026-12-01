@@ -22,19 +22,20 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
 - Aceptación: instalación limpia documentada, servicio saludable, credenciales no versionadas,
   migración reversible o con procedimiento de recuperación y acceso no autorizado denegado.
 
-## Etapa 2 — Personas y oferta académica (Sprint 2)
+## Etapa 2 — Personas y oferta académica (Sprint 2, base funcional implementada)
 
 - Implementar altas, consulta, modificación e inactivación de estudiantes/docentes.
 - Implementar períodos, cursos, cupo y asignación de docente con reglas RN correspondientes.
-- Aceptación: documento único, inactivación lógica y operaciones protegidas por roles.
+- Implementados: CRUD y filtros de personas, períodos/cursos, docentes validados por servicio, cupos y
+  protección administrativa en gateway. Aceptación base: datos únicos, inactivación lógica y rol.
 
-## Etapa 3 — Matrícula y listas (Sprint 3)
+## Etapa 3 — Matrícula y listas (Sprint 3, base funcional implementada)
 
 - Implementar registro/cancelación de matrícula y lista de clase en `academic-service`.
 - Conservar atomicidad, cupo, no duplicidad, estudiante activo, período vigente y tope por período.
 - Añadir idempotencia a comandos de escritura expuestos por HTTP.
-- Aceptación: bajo intentos concurrentes y errores, ningún cupo queda sobreasignado y cada
-  matrícula confirmada aparece una sola vez.
+- Implementados: matrícula y cancelación con historial; las operaciones bloquean curso/estudiante para
+  respetar cupo, no duplicidad y el límite de cursos. Pendientes las pruebas de concurrencia y fallos.
 
 ## Etapa 4 — Notas e interfaz operativa (Sprint 4)
 

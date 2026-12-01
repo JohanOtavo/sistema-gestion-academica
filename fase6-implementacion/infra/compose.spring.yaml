@@ -80,6 +80,7 @@ services:
       DATABASE_USER: sga_academic
       DATABASE_PASSWORD: ${ACADEMIC_DB_PASSWORD:?Define ACADEMIC_DB_PASSWORD en .env}
       PEOPLE_SERVICE_URL: http://people-service:3000
+      SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
     depends_on:
       postgres: { condition: service_healthy }
     healthcheck:
