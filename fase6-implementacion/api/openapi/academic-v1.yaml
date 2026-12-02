@@ -112,6 +112,93 @@ paths:
       responses:
         '200': { description: Estado actualizado. }
         '409': { description: El período todavía no está activo. }
+  /courses/{courseId}/cuts:
+    get:
+      operationId: listarCortes
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: courseId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Cortes y pesos definidos para el curso; indica si la edición sigue disponible.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, gradeCount, canEdit]
+                properties:
+                  items: { type: array, items: { type: object } }
+                  gradeCount: { type: integer, minimum: 0 }
+                  canEdit: { type: boolean }
+    patch:
+      operationId: configurarCortes
+      description: Solo administración. Los pesos suman exactamente 100% y no se modifican si ya existen notas.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfToken' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 10
+                  items:
+                    type: object
+                    required: [weight, description]
+                    properties:
+                      weight: { type: number, exclusiveMinimum: 0, maximum: 100 }
+                      description: { type: string, minLength: 1, maxLength: 60 }
+      responses: { '200': { description: Cortes guardados. }, '409': { description: Ya hay notas registradas. }, '422': { description: Suma distinta de 100%. } }
+  /teacher/courses:
+    get:
+      operationId: listarCursosDocente
+      description: Solo devuelve cursos cuyo titular es la persona autenticada.
+      security: [{ sessionCookie: [] }]
+      responses: { '200': { description: Cursos asignados al docente. } }
+  /teacher/courses/{courseId}/gradebook:
+    get:
+      operationId: consultarLibroNotas
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: courseId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Lista, cortes y notas del curso propio. }, '403': { description: Curso ajeno o rol no autorizado. } }
+  /teacher/courses/{courseId}/grades:
+    patch:
+      operationId: guardarCalificaciones
+      description: Valida el lote antes de escribir y audita cada registro o corrección.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { name: courseId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/CsrfToken' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [enrollmentId, cutId, value]
+                    properties:
+                      enrollmentId: { type: string }
+                      cutId: { type: string }
+                      value: { type: number, minimum: 0, maximum: 5, multipleOf: 0.1 }
+      responses: { '200': { description: Libro actualizado. }, '403': { description: Curso ajeno o rol no autorizado. }, '409': { description: Período cerrado o inactivo. } }
+  /student/grades:
+    get:
+      operationId: consultarCalificacionesEstudiante
+      description: Solo consulta matrículas de la persona autenticada; cortes sin nota se muestran como pendientes.
+      security: [{ sessionCookie: [] }]
+      responses: { '200': { description: Notas, acumulados y promedios por período. } }
   /courses/{courseId}/enrollments:
     get:
       operationId: listarMatriculasDelCurso
