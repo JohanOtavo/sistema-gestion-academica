@@ -1,6 +1,6 @@
 # Infraestructura de Fase 6
 
-La arquitectura objetivo mantiene repositorios independientes para el cliente y cada API. El gateway y los tres servicios de dominio usan Spring Boot; la aplicación multiplataforma usa React Native con Expo y React Native Web. PostgreSQL 16 proporciona una base lógica y un usuario separado por servicio. Docker Compose orquesta el entorno sin convertir los repositorios en un monolito.
+La arquitectura objetivo mantiene repositorios independientes para el cliente y cada API. El gateway y los tres servicios de dominio usan Spring Boot; la aplicación multiplataforma usa React Native con Expo y React Native Web. PostgreSQL 16 proporciona una base lógica y un usuario separado por servicio. Docker Compose orquesta el entorno sin convertir los repositorios en un monolito. El despliegue actual corresponde a una institución por instalación; cada institución conserva sus propios datos, usuarios y configuración visual.
 
 Hay dos archivos Compose durante la migración. `compose.spring.yaml` ejecuta la arquitectura nueva. `compose.yaml` conserva la aplicación NestJS/React previa como referencia funcional mientras se portan sus módulos. Identidad gestiona sesiones, cuentas, roles y marca; Personas implementa CRUD y sincronización de acceso; Academia gestiona períodos, cursos, cupos, listas, matrículas y calificaciones con auditoría y resultados por rol.
 
@@ -21,7 +21,7 @@ Copy-Item .env.example .env
 ```
 
 Los valores del ejemplo son solo para desarrollo. Cambia las credenciales antes de cualquier despliegue. Las contraseñas se leen desde `.env`, ignorado por Git; en producción usa el gestor de secretos institucional.
-`SPRING_APP_PUBLIC_URL` debe coincidir con el origen web desde el que se usa la app; el servicio lo valida en las escrituras protegidas con CSRF.
+`SPRING_APP_PUBLIC_URL` debe coincidir con el origen web desde el que se usa la app; el servicio lo valida en las escrituras protegidas con CSRF. Después del primer inicio, la persona administradora puede configurar nombre, logo y colores desde el módulo de marca institucional. Cada despliegue lleva su propia configuración y no requiere datos de otra institución.
 
 ## Pila objetivo Spring Boot + React Native
 
@@ -79,9 +79,21 @@ Para restaurar, indica una carpeta con `manifest.json` y los tres `.dump`. El sc
 
 La restauración se aplica a cada base por separado; si se interrumpe, repite la operación desde el mismo respaldo antes de reabrir el sistema. Para ensayos de recuperación aislados, el script admite `-EnvFile` y `-ComposeFile`; proporciona además `-Confirmation RESTAURAR` solo cuando el entorno sea desechable y esté verificado como tal.
 
-### Destino S3 externo con cifrado
+### Respaldo externo opcional (AWS S3)
 
-Para sincronizar una copia fuera del equipo, ejecuta `./infra/scripts/backup.ps1 -S3Uri s3://<bucket>/<prefijo> -KmsKeyId <kms-key-id>`. Configura AWS CLI con un rol IAM de mínimo privilegio mediante la cadena de credenciales del proveedor; el script no recibe ni almacena claves AWS. Antes de programar el comando, la institución debe definir el bucket, región, clave KMS, retención, versionado y política de acceso.
+El sistema funciona sin AWS: el respaldo local y la restauración se pueden usar en cualquier instalación Docker. Si el operador de una instalación elige AWS S3, puede enviar una copia cifrada con:
+
+```powershell
+./infra/scripts/backup.ps1 -S3Uri s3://<bucket>/<prefijo> -KmsKeyId <kms-key-id>
+```
+
+Cada ejecución crea una carpeta remota independiente con fecha UTC para conservar respaldos anteriores. Para restaurar una carpeta específica, usa un directorio temporal vacío:
+
+```powershell
+./infra/scripts/backup.ps1 -Action Restore -BackupPath ./infra/backups/recuperacion -S3Uri s3://<bucket>/<prefijo>/<fecha-UTC>
+```
+
+El script descarga los archivos, valida el manifiesto y sus hashes SHA-256, y pide confirmación antes de modificar las bases. AWS CLI y el acceso a S3/KMS son opcionales y se configuran solo en el entorno que los use mediante el mecanismo de credenciales del proveedor. Este ejemplo no obliga a las demás instituciones a tener una cuenta AWS. La política de copias, retención y recuperación se decide durante el despliegue según las reglas de cada institución.
 
 ## Verificación de aceptación aislada
 

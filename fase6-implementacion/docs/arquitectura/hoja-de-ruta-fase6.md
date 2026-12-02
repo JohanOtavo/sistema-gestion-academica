@@ -28,9 +28,13 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
 - CI automatizada añadida para los cinco repositorios: Maven verify por API y lint, TypeScript,
   Expo Doctor, compilación web, aceptación Docker y recuperación ante restauración interrumpida.
   La primera corrida en GitHub después de integrar el PR 19 terminó con los tres jobs aprobados.
-- Respaldo externo: se implementó sincronización S3 compatible con SSE-KMS usando rol IAM y sin
-  claves estáticas en el script. La institución debe aportar bucket, región, clave KMS y política de
-  retención/acceso; no se conectó ni publicó un respaldo real porque esos datos no están disponibles.
+- Respaldo externo opcional: AWS S3 con SSE-KMS usando las credenciales del entorno y sin claves
+  estáticas en el script. No es requisito para instalar el SGA: se puede usar respaldo local y cada
+  operador elige su almacenamiento y define su retención. El destino S3 crea una carpeta por fecha;
+  restauración remota descarga a una carpeta temporal, valida SHA-256 y requiere confirmación antes
+  de reemplazar datos. La transferencia real a un bucket queda pendiente hasta que una instalación
+  configure su proveedor y destino. El despliegue actual es dedicado a una institución; SaaS con
+  múltiples instituciones y aislamiento por tenant requiere una etapa de arquitectura adicional.
 - Criterio original: instalación limpia documentada, servicio saludable, credenciales no versionadas,
   migración reversible o con procedimiento de recuperación y acceso no autorizado denegado.
 

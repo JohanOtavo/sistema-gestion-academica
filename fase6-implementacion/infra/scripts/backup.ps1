@@ -37,6 +37,14 @@ if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($containerId)) {
 }
 
 if ($Action -eq 'Backup') {
+    if (-not [string]::IsNullOrWhiteSpace($S3Uri)) {
+        if ($S3Uri -notmatch '^s3://[^/]+(?:/[^\s]*)?$' -or [string]::IsNullOrWhiteSpace($KmsKeyId)) {
+            throw 'Para publicar el respaldo en S3 indica un URI s3:// válido y un ID de clave KMS.'
+        }
+        if (-not (Get-Command aws -ErrorAction SilentlyContinue)) {
+            throw 'No se encontró AWS CLI. Instálalo y configura autenticación mediante IAM antes de publicar el respaldo.'
+        }
+    }
     $stamp = [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmssZ')
     if ([string]::IsNullOrWhiteSpace($BackupPath)) {
         $BackupPath = Join-Path $PSScriptRoot "..\backups\$stamp"
@@ -62,23 +70,29 @@ if ($Action -eq 'Backup') {
     $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $target 'manifest.json') -Encoding utf8
     Write-Output "Respaldo creado en: $target"
     if (-not [string]::IsNullOrWhiteSpace($S3Uri)) {
-        if ($S3Uri -notmatch '^s3://[^/]+(?:/[^\s]*)?$' -or [string]::IsNullOrWhiteSpace($KmsKeyId)) {
-            throw 'Para publicar el respaldo en S3 indica un URI s3:// válido y un ID de clave KMS.'
-        }
-        if (-not (Get-Command aws -ErrorAction SilentlyContinue)) {
-            throw 'No se encontró AWS CLI. Instálalo y configura autenticación mediante IAM antes de publicar el respaldo.'
-        }
-        & aws s3 sync $target $S3Uri --sse aws:kms --sse-kms-key-id $KmsKeyId --only-show-errors
+        $remoteTarget = "$($S3Uri.TrimEnd('/'))/$stamp"
+        & aws s3 sync $target $remoteTarget --sse aws:kms --sse-kms-key-id $KmsKeyId --only-show-errors
         if ($LASTEXITCODE -ne 0) { throw 'No fue posible cargar el respaldo cifrado en el destino S3.' }
-        Write-Output "Respaldo cifrado sincronizado en: $S3Uri"
+        Write-Output "Respaldo cifrado sincronizado en: $remoteTarget"
     } else {
         Write-Output 'Guarda esta carpeta en almacenamiento cifrado y fuera del equipo de desarrollo.'
     }
     exit 0
 }
 
-if ([string]::IsNullOrWhiteSpace($BackupPath)) { throw 'Para restaurar indica -BackupPath con la carpeta de respaldo.' }
-$restorePath = (Resolve-Path $BackupPath).Path
+if ([string]::IsNullOrWhiteSpace($BackupPath)) { throw 'Para restaurar indica -BackupPath como carpeta local de respaldo o directorio temporal.' }
+if (-not [string]::IsNullOrWhiteSpace($S3Uri)) {
+    if ($S3Uri -notmatch '^s3://[^/]+(?:/[^\s]*)?$') { throw 'Para descargar el respaldo indica un URI s3:// válido para una sola carpeta de respaldo.' }
+    if (-not (Get-Command aws -ErrorAction SilentlyContinue)) {
+        throw 'No se encontró AWS CLI. Instálalo y configura autenticación IAM con permisos de lectura y descifrado KMS.'
+    }
+    $restorePath = [System.IO.Path]::GetFullPath($BackupPath)
+    New-Item -ItemType Directory -Path $restorePath -Force | Out-Null
+    & aws s3 sync $S3Uri $restorePath --only-show-errors
+    if ($LASTEXITCODE -ne 0) { throw 'No fue posible descargar el respaldo. No se modificaron las bases.' }
+} else {
+    $restorePath = (Resolve-Path $BackupPath).Path
+}
 $manifestPath = Join-Path $restorePath 'manifest.json'
 if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw 'La carpeta no contiene manifest.json.' }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
