@@ -14,9 +14,13 @@ de personas. Academia ofrece períodos, cursos, matrícula, cortes de evaluació
 de calificaciones, cierre con nota final y aprobación, y consultas por rol. React Native/Expo incluye
 vistas administrativas, libro docente y consulta estudiantil con cortes pendientes. La CI cubre los
 cinco repositorios; se añadieron pruebas unitarias y pruebas de aceptación y recuperación Docker.
-El respaldo admite S3 SSE-KMS con rol IAM. La institución aún debe configurar bucket, clave KMS y
-retención, y completar la auditoría con lector de pantalla en sus dispositivos objetivo. El stack
-previo permanece temporalmente disponible en `infra/compose.yaml`.
+El respaldo local funciona en cualquier entorno; la sincronización cifrada a AWS S3 es una opción
+del operador de cada instalación, no un requisito del sistema. La configuración visual de marca
+también es independiente por instalación. El despliegue actual sirve a una institución por entorno;
+el modo SaaS multiinstitución con separación de datos por tenant aún no está implementado. Se validó
+el recorrido web con teclado y árbol de accesibilidad en navegador; falta completar la auditoría con
+lector de pantalla en los dispositivos objetivo. El stack previo permanece temporalmente disponible
+en `infra/compose.yaml`.
 
 ## Estructura
 
