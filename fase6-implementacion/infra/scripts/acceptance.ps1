@@ -64,7 +64,7 @@ function Read-Json($Response) {
 }
 
 try {
-    & docker compose @composeArgs up --no-build -d --wait --wait-timeout 240
+    & docker compose @composeArgs up --build -d --wait --wait-timeout 900
     if ($LASTEXITCODE -ne 0) { throw 'La plataforma aislada no alcanzó estado saludable.' }
 
     $anonymous = Invoke-SgaApi -Path '/identity/accounts'

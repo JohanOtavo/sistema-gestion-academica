@@ -7,7 +7,7 @@ on:
       - '.github/workflows/fase6.yml'
       - 'fase6-implementacion/**'
   push:
-    branches: [main, 'codex/**']
+    branches: [main]
     paths:
       - '.github/workflows/fase6.yml'
       - 'fase6-implementacion/**'
