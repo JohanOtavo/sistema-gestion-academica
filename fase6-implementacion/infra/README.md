@@ -77,4 +77,15 @@ Para restaurar, indica una carpeta con `manifest.json` y los tres `.dump`. El sc
 ./infra/scripts/backup.ps1 -Action Restore -BackupPath ./infra/backups/20261201-120000Z
 ```
 
-La restauración se aplica a cada base por separado; si se interrumpe, repite la operación desde el mismo respaldo antes de reabrir el sistema.
+La restauración se aplica a cada base por separado; si se interrumpe, repite la operación desde el mismo respaldo antes de reabrir el sistema. Para ensayos de recuperación aislados, el script admite `-EnvFile` y `-ComposeFile`; proporciona además `-Confirmation RESTAURAR` solo cuando el entorno sea desechable y esté verificado como tal.
+
+## Verificación de aceptación aislada
+
+Desde `fase6-implementacion/`, ejecuta:
+
+```powershell
+./infra/scripts/acceptance.ps1
+./infra/scripts/restore-drill.ps1
+```
+
+La primera verificación levanta una pila con proyecto, puertos, credenciales y volumen propios; comprueba estado saludable, autenticación, CSRF, roles, operaciones de personas/cuentas/oferta y dos solicitudes simultáneas para un curso con un solo cupo. El ensayo de respaldo inserta datos temporales en las tres bases, los altera, confirma la recuperación desde los volcados y comprueba que un archivo alterado se rechaza por SHA-256. Ambos scripts eliminan al terminar únicamente los recursos efímeros que crearon; el stack local `sga-spring` y sus datos no se tocan.

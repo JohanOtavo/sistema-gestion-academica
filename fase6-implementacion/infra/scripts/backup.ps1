@@ -3,11 +3,13 @@ param(
     [ValidateSet('Backup', 'Restore')]
     [string] $Action = 'Backup',
     [string] $BackupPath,
-    [string] $EnvFile = (Join-Path $PSScriptRoot '..\..\.env')
+    [string] $EnvFile = (Join-Path $PSScriptRoot '..\..\.env'),
+    [string] $ComposeFile = (Join-Path $PSScriptRoot '..\compose.spring.yaml'),
+    [string] $Confirmation
 )
 
 $ErrorActionPreference = 'Stop'
-$composeFile = (Resolve-Path (Join-Path $PSScriptRoot '..\compose.spring.yaml')).Path
+$composeFile = (Resolve-Path $ComposeFile).Path
 $envPath = [System.IO.Path]::GetFullPath($EnvFile)
 $databases = @('sga_identity', 'sga_people', 'sga_academic')
 
@@ -76,8 +78,11 @@ foreach ($database in $databases) {
 }
 
 Write-Warning 'La restauración reemplazará los datos actuales de las tres bases de Fase 6.'
-$confirmation = Read-Host 'Escribe RESTAURAR para continuar'
-if ($confirmation -cne 'RESTAURAR') { throw 'Restauración cancelada.' }
+$restoreConfirmation = $Confirmation
+if ([string]::IsNullOrEmpty($restoreConfirmation)) {
+    $restoreConfirmation = Read-Host 'Escribe RESTAURAR para continuar'
+}
+if ($restoreConfirmation -cne 'RESTAURAR') { throw 'Restauración cancelada.' }
 
 foreach ($database in $databases) {
     $entry = $manifest.databases | Where-Object name -EQ $database | Select-Object -First 1
