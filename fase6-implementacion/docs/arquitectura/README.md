@@ -13,7 +13,9 @@ estructura de código vive dentro de `fase6-implementacion/`, con `api/`, `app/`
 
 ## Estado
 
-**Etapa 1 — plataforma dockerizada en curso.** La decisión de stack está aceptada en
-[ADR-008](../../../docs/adr/ADR-008-stack-tecnologico.md). El proyecto arranca desde imágenes Docker
-independientes para la web, gateway y tres servicios; las operaciones del MVP se incorporarán por
-etapas.
+**Etapas 1–4 — base funcional implementada; endurecimiento y aceptación pendientes.** La decisión de
+stack está aceptada en [ADR-008](../../../docs/adr/ADR-008-stack-tecnologico.md). El proyecto arranca
+desde imágenes Docker independientes para la web, gateway y tres servicios. La compilación de la web
+dentro de Docker está verificada y el contenedor móvil sirve el prototipo en el puerto 8089. La
+implementación de las operaciones del MVP está documentada por etapas en la hoja de ruta; todavía
+quedan pendientes ensayos de restauración, concurrencia, auditoría visual integral y aceptación final.

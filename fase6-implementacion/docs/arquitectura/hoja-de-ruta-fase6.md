@@ -56,6 +56,9 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
   administración, personas y academia incluyen roles de botones, nombres accesibles en campos,
   estados seleccionados en navegación/filtros y acciones contextualizadas por cuenta o persona. La
   auditoría visual completa y navegación de todas las pantallas con lector de pantalla siguen pendientes.
+- Verificación del cliente: `npx expo lint` y `npx tsc --noEmit` completan sin errores. La exportación
+  web se construye dentro de Docker, el contexto excluye dependencias y cachés locales, y Nginx entrega
+  el prototipo con respuesta HTTP 200 en `localhost:8089`.
 - Aceptación: un docente solo cambia sus cursos, el estudiante solo ve sus datos, notas y promedio
   corresponden al cálculo manual y el despliegue se reconstruye siguiendo la guía.
 
