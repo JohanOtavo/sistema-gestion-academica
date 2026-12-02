@@ -3,8 +3,8 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $project = "sga-acceptance-$([guid]::NewGuid().ToString('N'))"
-$tempRoot = Join-Path $env:TEMP $project
-$composeFile = Join-Path $PSScriptRoot '..\compose.spring.yaml'
+$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) $project
+$composeFile = Join-Path (Join-Path $PSScriptRoot '..') 'compose.spring.yaml'
 $envFile = Join-Path $tempRoot '.env'
 $null = New-Item -ItemType Directory -Path $tempRoot
 $secrets = 1..7 | ForEach-Object { [guid]::NewGuid().ToString('N') }
@@ -64,7 +64,7 @@ function Read-Json($Response) {
 }
 
 try {
-    & docker compose @composeArgs up --no-build -d --wait --wait-timeout 240
+    & docker compose @composeArgs up --build -d --wait --wait-timeout 900
     if ($LASTEXITCODE -ne 0) { throw 'La plataforma aislada no alcanzó estado saludable.' }
 
     $anonymous = Invoke-SgaApi -Path '/identity/accounts'
@@ -235,7 +235,7 @@ try {
     $http.Dispose()
     & docker compose @composeArgs down -v --remove-orphans 2>$null | Out-Null
     $resolvedTemp = [System.IO.Path]::GetFullPath($tempRoot)
-    $resolvedBase = [System.IO.Path]::GetFullPath($env:TEMP).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+    $resolvedBase = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
     $isOwnedTemp = ($resolvedTemp.StartsWith($resolvedBase, [System.StringComparison]::OrdinalIgnoreCase) -and
         (Split-Path $resolvedTemp -Leaf).StartsWith('sga-acceptance-'))
     if ($isOwnedTemp) { Remove-Item -LiteralPath $resolvedTemp -Recurse -Force -ErrorAction SilentlyContinue }

@@ -79,6 +79,10 @@ Para restaurar, indica una carpeta con `manifest.json` y los tres `.dump`. El sc
 
 La restauración se aplica a cada base por separado; si se interrumpe, repite la operación desde el mismo respaldo antes de reabrir el sistema. Para ensayos de recuperación aislados, el script admite `-EnvFile` y `-ComposeFile`; proporciona además `-Confirmation RESTAURAR` solo cuando el entorno sea desechable y esté verificado como tal.
 
+### Destino S3 externo con cifrado
+
+Para sincronizar una copia fuera del equipo, ejecuta `./infra/scripts/backup.ps1 -S3Uri s3://<bucket>/<prefijo> -KmsKeyId <kms-key-id>`. Configura AWS CLI con un rol IAM de mínimo privilegio mediante la cadena de credenciales del proveedor; el script no recibe ni almacena claves AWS. Antes de programar el comando, la institución debe definir el bucket, región, clave KMS, retención, versionado y política de acceso.
+
 ## Verificación de aceptación aislada
 
 Desde `fase6-implementacion/`, ejecuta:
@@ -88,4 +92,4 @@ Desde `fase6-implementacion/`, ejecuta:
 ./infra/scripts/restore-drill.ps1
 ```
 
-La primera verificación levanta una pila con proyecto, puertos, credenciales y volumen propios; comprueba estado saludable, autenticación, CSRF, roles, operaciones de personas/cuentas/oferta y dos solicitudes simultáneas para un curso con un solo cupo. El ensayo de respaldo inserta datos temporales en las tres bases, los altera, confirma la recuperación desde los volcados y comprueba que un archivo alterado se rechaza por SHA-256. Ambos scripts eliminan al terminar únicamente los recursos efímeros que crearon; el stack local `sga-spring` y sus datos no se tocan.
+La primera verificación levanta una pila con proyecto, puertos, credenciales y volumen propios; comprueba estado saludable, autenticación, CSRF, roles, operaciones de personas/cuentas/oferta y dos solicitudes simultáneas para un curso con un solo cupo. El ensayo de respaldo inserta datos temporales en las tres bases, simula una interrupción al restaurar la segunda, comprueba el estado parcial y reintenta desde el respaldo íntegro. También comprueba que una copia con SHA-256 alterado se rechaza. Ambos scripts eliminan al terminar únicamente los recursos efímeros que crearon; el stack local `sga-spring` y sus datos no se tocan.

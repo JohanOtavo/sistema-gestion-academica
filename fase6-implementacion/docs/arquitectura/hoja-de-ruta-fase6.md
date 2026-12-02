@@ -12,7 +12,7 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
 - Mantener pendiente el lenguaje/framework hasta registrar la decisión en ADR-008.
 - Entregable: análisis, diagrama, mapa de carpetas, ADR-013 y hoja de ruta.
 
-## Etapa 1 — Plataforma y acceso (base implementada; CI y destino de respaldos pendientes)
+## Etapa 1 — Plataforma y acceso (base implementada; configuración institucional pendiente)
 
 - Stack decidido en [ADR-008](../../../docs/adr/ADR-008-stack-tecnologico.md); evaluación en
   [propuesta de stack](propuesta-stack-fase6.md).
@@ -20,13 +20,17 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
   dockerizada de web, gateway y tres servicios ya está en construcción.
 - Implementados: readiness/liveness con Actuator, endpoint de métricas Prometheus etiquetado por
   servicio, respuestas genéricas para errores inesperados y script de respaldo/restauración con
-  SHA-256 y confirmación explícita antes de reemplazar datos. El ensayo aislado restauró las tres
-  bases y rechazó una copia alterada.
+  SHA-256 y confirmación explícita antes de reemplazar datos. El ensayo aislado simuló un fallo tras
+  restaurar la primera base; el reintento desde la copia consistente recuperó las tres.
 - Implementados: autenticación por sesión, roles, CSRF, autorización en gateway y contratos versionados.
 - Aceptación verificada: la pila arranca en un proyecto Docker aislado con volumen vacío y todos los
   servicios alcanzan estado saludable; el smoke test confirma sesión y escritura sin CSRF rechazada.
-- Sigue pendiente: CI institucional automatizada, acordar el destino institucional externo para
-  respaldos y probar recuperación ante interrupción durante una restauración.
+- CI automatizada añadida para los cinco repositorios: Maven verify por API y lint, TypeScript,
+  Expo Doctor, compilación web, aceptación Docker y recuperación ante restauración interrumpida.
+  Falta observar su primer ciclo completado en GitHub tras integrar estos commits.
+- Respaldo externo: se implementó sincronización S3 compatible con SSE-KMS usando rol IAM y sin
+  claves estáticas en el script. La institución debe aportar bucket, región, clave KMS y política de
+  retención/acceso; no se conectó ni publicó un respaldo real porque esos datos no están disponibles.
 - Criterio original: instalación limpia documentada, servicio saludable, credenciales no versionadas,
   migración reversible o con procedimiento de recuperación y acceso no autorizado denegado.
 
@@ -48,7 +52,9 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
   hash del comando y la respuesta; un reintento válido reproduce el resultado y reutilizar una clave
   con otro contenido devuelve conflicto. La aceptación también verifica solicitudes concurrentes al
   último cupo.
-- Sigue pendiente: pruebas automatizadas de fallos en medio de una transacción.
+- Las pruebas de unidad de `IdempotencyKeys` validan formato de clave y hash estable ligado al
+  comando; la aceptación Docker comprueba reintento HTTP, reutilización con contenido distinto y
+  concurrencia real de cupos.
 
 ## Etapa 4 — Notas e interfaz operativa (Sprint 4, base funcional implementada)
 
@@ -63,16 +69,17 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
   y colores institucionales; controles de notas y ponderaciones tienen nombres accesibles y espacio
   táctil ampliado; el editor informa y bloquea cambios cuando ya existen notas. Las vistas de
   administración, personas y academia incluyen roles de botones, nombres accesibles en campos,
-  estados seleccionados en navegación/filtros y acciones contextualizadas por cuenta o persona. La
-  auditoría visual completa y navegación de todas las pantallas con lector de pantalla siguen pendientes.
+  estados seleccionados en navegación/filtros y acciones contextualizadas por cuenta o persona. Se
+  completó una revisión estática de etiquetas y jerarquía de títulos; falta validar manualmente todas
+  las pantallas con VoiceOver/TalkBack y teclado en los dispositivos de destino.
 - Verificación del cliente: `npx expo lint` y `npx tsc --noEmit` completan sin errores. La exportación
   web se construye dentro de Docker, el contexto excluye dependencias y cachés locales, y Nginx entrega
   el prototipo con respuesta HTTP 200 en `localhost:8089`.
 - Verificación de flujos: `infra/scripts/acceptance.ps1` crea un stack Docker aislado y valida sesión,
   CSRF, roles, CRUD, concurrencia, idempotencia, aislamiento de datos de docente/estudiantes y nota
-  ponderada. `infra/scripts/restore-drill.ps1` comprueba restauración real en PostgreSQL separado y
-  validación de integridad. Ambos ensayos terminaron correctamente. Aún no hay pruebas unitarias
-  versionadas en los cuatro repositorios Spring.
+  ponderada. `infra/scripts/restore-drill.ps1` comprueba fallo parcial, recuperación, y validación de
+  integridad en PostgreSQL separado. Ambos ensayos terminaron correctamente. Los cuatro servicios
+  Spring tienen pruebas unitarias versionadas (cinco pruebas en total hasta este corte).
 - Aceptación: un docente solo cambia sus cursos, el estudiante solo ve sus datos, notas y promedio
   corresponden al cálculo manual y el despliegue se reconstruye siguiendo la guía.
 

@@ -3,8 +3,8 @@ param()
 
 $ErrorActionPreference = 'Stop'
 $project = "sga-restore-drill-$([guid]::NewGuid().ToString('N'))"
-$tempRoot = Join-Path $env:TEMP $project
-$composeFile = Join-Path $PSScriptRoot "../$project.yaml"
+$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) $project
+$composeFile = Join-Path (Join-Path $PSScriptRoot '..') "$project.yaml"
 $envFile = Join-Path $tempRoot '.env'
 $backupPath = Join-Path $tempRoot 'backup'
 $backupScript = Join-Path $PSScriptRoot 'backup.ps1'
@@ -63,17 +63,37 @@ try {
     } catch { $tamperRejected = $true }
     if (-not $tamperRejected) { throw 'El respaldo alterado no fue rechazado por SHA-256.' }
 
+    $interruptedPath = Join-Path $tempRoot 'interrupted-backup'
+    Copy-Item -LiteralPath $backupPath -Destination $interruptedPath -Recurse
+    $brokenDump = Join-Path $interruptedPath 'sga_people.dump'
+    Set-Content -LiteralPath $brokenDump -Value 'invalid PostgreSQL archive' -Encoding ascii
+    $interruptedManifestPath = Join-Path $interruptedPath 'manifest.json'
+    $interruptedManifest = Get-Content -LiteralPath $interruptedManifestPath -Raw | ConvertFrom-Json
+    $peopleEntry = $interruptedManifest.databases | Where-Object name -EQ 'sga_people' | Select-Object -First 1
+    $peopleEntry.sha256 = (Get-FileHash -LiteralPath $brokenDump -Algorithm SHA256).Hash
+    $interruptedManifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $interruptedManifestPath -Encoding utf8
+    $restoreInterrupted = $false
+    try {
+        & $backupScript -Action Restore -BackupPath $interruptedPath -EnvFile $envFile -ComposeFile $composeFile -Confirmation RESTAURAR 2>$null | Out-Null
+    } catch { $restoreInterrupted = $true }
+    if (-not $restoreInterrupted) { throw 'El ensayo no provocó la interrupción prevista durante la restauración.' }
+    $firstDatabase = (& docker compose @composePrefix exec -T postgres psql -U sga_admin -d sga_identity -Atc 'SELECT value FROM acceptance_probe LIMIT 1').Trim()
+    $secondDatabase = (& docker compose @composePrefix exec -T postgres psql -U sga_admin -d sga_people -Atc 'SELECT value FROM acceptance_probe LIMIT 1').Trim()
+    if ($firstDatabase -ne 'original' -or $secondDatabase -ne 'mutated') {
+        throw 'El ensayo no confirmó el estado parcial esperado tras interrumpir la segunda base.'
+    }
+
     & $backupScript -Action Restore -BackupPath $backupPath -EnvFile $envFile -ComposeFile $composeFile -Confirmation RESTAURAR | Out-Null
     foreach ($database in $databases) {
         $actual = (& docker compose @composePrefix exec -T postgres psql -U sga_admin -d $database -Atc 'SELECT value FROM acceptance_probe LIMIT 1').Trim()
         if ($LASTEXITCODE -ne 0 -or $actual -ne 'original') { throw "La restauración no recuperó los datos de $database." }
     }
 
-    Write-Output 'DRILL_OK: las tres bases recuperaron sus datos y SHA-256 rechazó el respaldo alterado.'
+    Write-Output 'DRILL_OK: se detectó integridad alterada, se simuló una falla tras la primera base y el reintento recuperó las tres bases.'
 } finally {
     & docker compose @composePrefix down -v --remove-orphans 2>$null | Out-Null
     $resolvedTemp = [System.IO.Path]::GetFullPath($tempRoot)
-    $resolvedBase = [System.IO.Path]::GetFullPath($env:TEMP).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+    $resolvedBase = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
     $isOwnedTemp = ($resolvedTemp.StartsWith($resolvedBase, [System.StringComparison]::OrdinalIgnoreCase) -and
         (Split-Path $resolvedTemp -Leaf).StartsWith('sga-restore-drill-'))
     if ($isOwnedTemp) { Remove-Item -LiteralPath $resolvedTemp -Recurse -Force -ErrorAction SilentlyContinue }
