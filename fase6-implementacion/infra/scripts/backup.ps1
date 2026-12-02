@@ -3,9 +3,11 @@ param(
     [ValidateSet('Backup', 'Restore')]
     [string] $Action = 'Backup',
     [string] $BackupPath,
-    [string] $EnvFile = (Join-Path $PSScriptRoot '..\..\.env'),
-    [string] $ComposeFile = (Join-Path $PSScriptRoot '..\compose.spring.yaml'),
-    [string] $Confirmation
+    [string] $EnvFile = (Join-Path (Join-Path $PSScriptRoot '..\..') '.env'),
+    [string] $ComposeFile = (Join-Path (Join-Path $PSScriptRoot '..') 'compose.spring.yaml'),
+    [string] $Confirmation,
+    [string] $S3Uri,
+    [string] $KmsKeyId
 )
 
 $ErrorActionPreference = 'Stop'
@@ -59,7 +61,19 @@ if ($Action -eq 'Backup') {
 
     $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $target 'manifest.json') -Encoding utf8
     Write-Output "Respaldo creado en: $target"
-    Write-Output 'Guarda esta carpeta en almacenamiento cifrado y fuera del equipo de desarrollo.'
+    if (-not [string]::IsNullOrWhiteSpace($S3Uri)) {
+        if ($S3Uri -notmatch '^s3://[^/]+(?:/[^\s]*)?$' -or [string]::IsNullOrWhiteSpace($KmsKeyId)) {
+            throw 'Para publicar el respaldo en S3 indica un URI s3:// válido y un ID de clave KMS.'
+        }
+        if (-not (Get-Command aws -ErrorAction SilentlyContinue)) {
+            throw 'No se encontró AWS CLI. Instálalo y configura autenticación mediante IAM antes de publicar el respaldo.'
+        }
+        & aws s3 sync $target $S3Uri --sse aws:kms --sse-kms-key-id $KmsKeyId --only-show-errors
+        if ($LASTEXITCODE -ne 0) { throw 'No fue posible cargar el respaldo cifrado en el destino S3.' }
+        Write-Output "Respaldo cifrado sincronizado en: $S3Uri"
+    } else {
+        Write-Output 'Guarda esta carpeta en almacenamiento cifrado y fuera del equipo de desarrollo.'
+    }
     exit 0
 }
 
