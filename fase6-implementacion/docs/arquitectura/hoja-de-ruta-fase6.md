@@ -12,7 +12,7 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
 - Mantener pendiente el lenguaje/framework hasta registrar la decisión en ADR-008.
 - Entregable: análisis, diagrama, mapa de carpetas, ADR-013 y hoja de ruta.
 
-## Etapa 1 — Plataforma y acceso (Sprint 1, en curso)
+## Etapa 1 — Plataforma y acceso (base implementada; CI y destino de respaldos pendientes)
 
 - Stack decidido en [ADR-008](../../../docs/adr/ADR-008-stack-tecnologico.md); evaluación en
   [propuesta de stack](propuesta-stack-fase6.md).
@@ -20,10 +20,14 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
   dockerizada de web, gateway y tres servicios ya está en construcción.
 - Implementados: readiness/liveness con Actuator, endpoint de métricas Prometheus etiquetado por
   servicio, respuestas genéricas para errores inesperados y script de respaldo/restauración con
-  SHA-256 y confirmación explícita antes de reemplazar datos. Queda pendiente el ensayo de restauración
-  en un entorno aislado y la definición del destino institucional de respaldos.
-- Implementar autenticación, roles y permisos de servidor; exponer contratos versionados.
-- Aceptación: instalación limpia documentada, servicio saludable, credenciales no versionadas,
+  SHA-256 y confirmación explícita antes de reemplazar datos. El ensayo aislado restauró las tres
+  bases y rechazó una copia alterada.
+- Implementados: autenticación por sesión, roles, CSRF, autorización en gateway y contratos versionados.
+- Aceptación verificada: la pila arranca en un proyecto Docker aislado con volumen vacío y todos los
+  servicios alcanzan estado saludable; el smoke test confirma sesión y escritura sin CSRF rechazada.
+- Sigue pendiente: CI institucional automatizada, acordar el destino institucional externo para
+  respaldos y probar recuperación ante interrupción durante una restauración.
+- Criterio original: instalación limpia documentada, servicio saludable, credenciales no versionadas,
   migración reversible o con procedimiento de recuperación y acceso no autorizado denegado.
 
 ## Etapa 2 — Personas y oferta académica (Sprint 2, base funcional implementada)
@@ -37,9 +41,14 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
 
 - Implementar registro/cancelación de matrícula y lista de clase en `academic-service`.
 - Conservar atomicidad, cupo, no duplicidad, estudiante activo, período vigente y tope por período.
-- Añadir idempotencia a comandos de escritura expuestos por HTTP.
 - Implementados: matrícula y cancelación con historial; las operaciones bloquean curso/estudiante para
-  respetar cupo, no duplicidad y el límite de cursos. Pendientes las pruebas de concurrencia y fallos.
+  respetar cupo, no duplicidad y el límite de cursos. La prueba aislada lanza dos matrículas simultáneas
+  contra un cupo y verifica una respuesta exitosa y un conflicto, con una sola plaza ocupada.
+- Implementado: las órdenes HTTP de matrícula y cancelación exigen `Idempotency-Key`, persisten el
+  hash del comando y la respuesta; un reintento válido reproduce el resultado y reutilizar una clave
+  con otro contenido devuelve conflicto. La aceptación también verifica solicitudes concurrentes al
+  último cupo.
+- Sigue pendiente: pruebas automatizadas de fallos en medio de una transacción.
 
 ## Etapa 4 — Notas e interfaz operativa (Sprint 4, base funcional implementada)
 
@@ -59,6 +68,11 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
 - Verificación del cliente: `npx expo lint` y `npx tsc --noEmit` completan sin errores. La exportación
   web se construye dentro de Docker, el contexto excluye dependencias y cachés locales, y Nginx entrega
   el prototipo con respuesta HTTP 200 en `localhost:8089`.
+- Verificación de flujos: `infra/scripts/acceptance.ps1` crea un stack Docker aislado y valida sesión,
+  CSRF, roles, CRUD, concurrencia, idempotencia, aislamiento de datos de docente/estudiantes y nota
+  ponderada. `infra/scripts/restore-drill.ps1` comprueba restauración real en PostgreSQL separado y
+  validación de integridad. Ambos ensayos terminaron correctamente. Aún no hay pruebas unitarias
+  versionadas en los cuatro repositorios Spring.
 - Aceptación: un docente solo cambia sus cursos, el estudiante solo ve sus datos, notas y promedio
   corresponden al cálculo manual y el despliegue se reconstruye siguiendo la guía.
 
