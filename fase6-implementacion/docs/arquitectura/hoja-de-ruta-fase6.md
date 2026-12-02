@@ -27,7 +27,7 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
   servicios alcanzan estado saludable; el smoke test confirma sesión y escritura sin CSRF rechazada.
 - CI automatizada añadida para los cinco repositorios: Maven verify por API y lint, TypeScript,
   Expo Doctor, compilación web, aceptación Docker y recuperación ante restauración interrumpida.
-  Falta observar su primer ciclo completado en GitHub tras integrar estos commits.
+  La primera corrida en GitHub después de integrar el PR 19 terminó con los tres jobs aprobados.
 - Respaldo externo: se implementó sincronización S3 compatible con SSE-KMS usando rol IAM y sin
   claves estáticas en el script. La institución debe aportar bucket, región, clave KMS y política de
   retención/acceso; no se conectó ni publicó un respaldo real porque esos datos no están disponibles.

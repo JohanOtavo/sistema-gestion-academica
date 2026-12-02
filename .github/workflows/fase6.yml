@@ -16,8 +16,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: fase6-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: fase6-${{ github.workflow }}
+  cancel-in-progress: false
 
 jobs:
   spring:

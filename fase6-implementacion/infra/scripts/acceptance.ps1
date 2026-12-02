@@ -32,7 +32,7 @@ SPRING_WEB_PORT=$webPort
 SPRING_APP_PUBLIC_URL=$origin
 "@ | Set-Content -LiteralPath $envFile -Encoding ascii
 
-$composeArgs = @('--project-name', $project, '--env-file', $envFile, '-f', $composeFile)
+$composeArgs = @('--parallel', '1', '--project-name', $project, '--env-file', $envFile, '-f', $composeFile)
 $handler = [System.Net.Http.HttpClientHandler]::new()
 $cookieJar = [System.Net.CookieContainer]::new()
 $handler.CookieContainer = $cookieJar
