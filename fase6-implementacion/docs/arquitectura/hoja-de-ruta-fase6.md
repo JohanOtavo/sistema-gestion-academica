@@ -52,8 +52,10 @@ arquitectura pueden reordenarse si una historia prioritaria o un riesgo de segur
   docente, configuración administrativa de cortes y consulta estudiantil con PENDIENTE.
 - Mejoras añadidas: logout invalida la sesión en servidor; las vistas docente y estudiante toman logo
   y colores institucionales; controles de notas y ponderaciones tienen nombres accesibles y espacio
-  táctil ampliado; el editor informa y bloquea cambios cuando ya existen notas. La auditoría completa
-  de accesibilidad y navegación con lector de pantalla sigue pendiente.
+  táctil ampliado; el editor informa y bloquea cambios cuando ya existen notas. Las vistas de
+  administración, personas y academia incluyen roles de botones, nombres accesibles en campos,
+  estados seleccionados en navegación/filtros y acciones contextualizadas por cuenta o persona. La
+  auditoría visual completa y navegación de todas las pantallas con lector de pantalla siguen pendientes.
 - Aceptación: un docente solo cambia sus cursos, el estudiante solo ve sus datos, notas y promedio
   corresponden al cálculo manual y el despliegue se reconstruye siguiendo la guía.
 
