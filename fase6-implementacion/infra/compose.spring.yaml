@@ -38,6 +38,7 @@ services:
       BOOTSTRAP_ADMIN_PERSON_ID: ${BOOTSTRAP_ADMIN_PERSON_ID:?Define BOOTSTRAP_ADMIN_PERSON_ID en .env}
       PEOPLE_SERVICE_URL: http://people-service:3000
       SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
+      APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-http://localhost:8089,http://127.0.0.1:8089}
       APP_PUBLIC_URL: ${SPRING_APP_PUBLIC_URL:-http://localhost:8089}
       # Correo institucional para el restablecimiento por autoservicio (ADR-012). Es opcional:
       # sin SMTP_HOST y SMTP_FROM el servicio responde MAIL_NOT_CONFIGURED y el restablecimiento
@@ -111,6 +112,7 @@ services:
       PEOPLE_SERVICE_URL: http://people-service:3000
       ACADEMIC_SERVICE_URL: http://academic-service:3000
       SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
+      APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-http://localhost:8089,http://127.0.0.1:8089}
     ports:
       - "127.0.0.1:${SPRING_API_PORT:-8081}:3000"
     depends_on:

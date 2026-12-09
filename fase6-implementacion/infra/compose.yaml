@@ -48,6 +48,7 @@ services:
       BOOTSTRAP_ADMIN_PERSON_ID: ${BOOTSTRAP_ADMIN_PERSON_ID:-}
       PEOPLE_SERVICE_URL: http://people-service:3000
       SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
+      APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-http://localhost:8088,http://127.0.0.1:8088}
       SMTP_URL: ${SMTP_URL:-}
       SMTP_FROM: ${SMTP_FROM:-}
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:8088}
@@ -146,6 +147,8 @@ services:
       IDENTITY_SERVICE_URL: http://identity-service:3000
       PEOPLE_SERVICE_URL: http://people-service:3000
       ACADEMIC_SERVICE_URL: http://academic-service:3000
+      SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
+      APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-http://localhost:8088,http://127.0.0.1:8088}
     ports:
       - "127.0.0.1:${API_PORT:-8080}:3000"
     depends_on:
