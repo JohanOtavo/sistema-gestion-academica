@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nueva contrasena | SGA</title>
+<link rel="stylesheet" href="css/sga.css">
+</head>
+<body class="acceso-pantalla">
+
+<div class="reticula" aria-hidden="true"></div>
+
+<main class="acceso-caja">
+  <div class="sello" aria-hidden="true">SGA</div>
+  <h1>Defina su contrasena nueva</h1>
+  <p class="lema">valentina.rios@sga.edu.co</p>
+
+  <form action="index.html" method="get">
+    <div class="campo">
+      <label for="nueva">Contrasena nueva</label>
+      <input type="password" id="nueva" name="nueva" autocomplete="new-password"
+             minlength="8" required>
+      <span class="ayuda">Minimo 8 caracteres (RN-21).</span>
+    </div>
+
+    <div class="campo">
+      <label for="repetir">Repita la contrasena nueva</label>
+      <input type="password" id="repetir" name="repetir" autocomplete="new-password"
+             minlength="8" required>
+    </div>
+
+    <button type="submit" class="boton boton-principal">Guardar y entrar</button>
+  </form>
+
+  <div class="acceso-pie">
+    <p>
+      Al guardar se cierran las sesiones abiertas de su cuenta y dejan de servir los
+      demas enlaces de restablecimiento que haya pedido (RN-31).
+    </p>
+    <p>
+      En el prototipo: <a href="recuperar-invalido.html">ver el enlace vencido o ya usado</a>
+    </p>
+  </div>
+</main>
+
+</body>
+</html>

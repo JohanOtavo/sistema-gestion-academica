@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi perfil | SGA</title>
+<link rel="stylesheet" href="css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="estudiante/panel.html">SGA <span>Estudiante</span></a>
+    <div class="barra-usuario">
+      <span class="rol">Estudiante</span>
+      <span>Valentina Rios</span>
+      <a href="index.html">Cerrar sesion</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu principal">
+    <h2>Mi informacion</h2>
+    <a href="estudiante/panel.html">Mis cursos</a>
+    <a href="estudiante/mis-notas.html">Mis notas</a>
+    <h2>Mi cuenta</h2>
+    <a href="perfil.html" aria-current="page">Mi perfil</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <p class="ruta"><a href="estudiante/panel.html">Panel</a> &rsaquo; Mi perfil</p>
+
+    <h1>Mi perfil</h1>
+    <p>Sus datos en el sistema. Lo que identifica a la persona lo asigna la institucion y no se edita aqui.</p>
+
+    <h2>Identidad</h2>
+    <div class="tarjeta">
+      <dl class="ficha">
+        <div><dt>Documento</dt><dd>TI 1098765401</dd></div>
+        <div><dt>Nombres y apellidos</dt><dd>Valentina Rios Cardenas</dd></div>
+        <div><dt>Codigo de estudiante</dt><dd>EST-2026-001</dd></div>
+        <div><dt>Rol</dt><dd>Estudiante</dd></div>
+        <div><dt>Correo institucional</dt><dd>valentina.rios@sga.edu.co</dd></div>
+        <div><dt>Estado de la cuenta</dt><dd><span class="estado estado-ok">Activa</span></dd></div>
+        <div><dt>Ultimo acceso</dt><dd>21 de octubre de 2026, 7:42 p.&nbsp;m.</dd></div>
+      </dl>
+    </div>
+
+    <div class="mensaje mensaje-info">
+      <span class="icono" aria-hidden="true">i</span>
+      <span>
+        <strong>Por que el documento, el nombre y el correo no se editan aqui.</strong>
+        El documento identifica a la persona (RN-01) y el correo es la credencial de acceso (RN-02):
+        cambiarlos afecta matriculas, calificaciones y el inicio de sesion. Si alguno esta mal, la
+        secretaria academica lo corrige y queda registro de quien lo hizo.
+      </span>
+    </div>
+
+    <h2>Datos de contacto</h2>
+    <p>Es lo unico que usted puede cambiar por su cuenta (RN-32). Sirve para que la institucion lo ubique.</p>
+
+    <form class="tarjeta" action="perfil.html" method="get">
+      <div class="campo">
+        <label for="telefono">Telefono</label>
+        <input type="tel" id="telefono" name="telefono" value="3105550101" minlength="7" maxlength="15">
+        <span class="ayuda">Entre 7 y 15 digitos. Dejelo vacio si no desea registrarlo.</span>
+      </div>
+      <div class="acciones">
+        <button type="submit" class="boton boton-principal">Guardar cambios</button>
+        <a class="boton boton-secundario" href="estudiante/panel.html">Cancelar</a>
+      </div>
+    </form>
+
+    <h2>Seguridad</h2>
+    <div class="accesos">
+      <a class="acceso" href="cambiar-contrasena.html">
+        <strong>Cambiar mi contrasena</strong>
+        <span>Pide la contrasena actual y cierra las demas sesiones</span>
+      </a>
+    </div>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5. <a href="estudiante/panel.html">Volver al panel</a>.</p>
+</footer>
+
+</body>
+</html>

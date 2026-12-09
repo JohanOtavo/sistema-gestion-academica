@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editar curso | SGA Administracion</title>
+<link rel="stylesheet" href="../css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="panel.html">SGA <span>Administracion</span></a>
+    <div class="barra-usuario">
+      <span class="rol">Administradora</span>
+      <span>Laura Restrepo</span>
+      <a href="../index.html">Cerrar sesion</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu principal">
+    <h2>Personas</h2>
+    <a href="estudiantes.html">Estudiantes</a>
+    <a href="docentes.html">Docentes</a>
+    <a href="usuarios.html">Cuentas y roles</a>
+    <h2>Oferta academica</h2>
+    <a href="periodos.html">Periodos</a>
+    <a href="cursos.html" aria-current="page">Cursos</a>
+    <h2>Matricula</h2>
+    <a href="matricular.html">Matricular</a>
+    <a href="lista-clase.html">Listas de clase</a>
+    <h2>Panel</h2>
+    <a href="panel.html">Resumen</a>
+    <h2>Mi cuenta</h2>
+    <a href="../perfil.html">Mi perfil</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <p class="ruta">
+      <a href="panel.html">Panel</a> &rsaquo;
+      <a href="cursos.html">Cursos</a> &rsaquo; SOC-101
+    </p>
+    <h1>Editar curso</h1>
+
+    <form class="tarjeta" action="cursos.html" method="get">
+      <fieldset>
+        <legend>Datos del curso</legend>
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="codigo">Codigo <span class="obligatorio" aria-hidden="true">*</span></label>
+            <input type="text" id="codigo" name="codigo" value="SOC-101" required>
+            <span class="ayuda">Unico dentro del periodo (RN-20).</span>
+          </div>
+          <div class="campo">
+            <label for="nombre">Nombre <span class="obligatorio" aria-hidden="true">*</span></label>
+            <input type="text" id="nombre" name="nombre" value="Ciencias Sociales" required>
+          </div>
+        </div>
+
+        <div class="fila-campos">
+          <div class="campo">
+            <label for="creditos">Creditos <span class="obligatorio" aria-hidden="true">*</span></label>
+            <input type="number" id="creditos" name="creditos" value="3" min="1" max="10" required>
+            <span class="ayuda">Entero positivo (RN-25).</span>
+          </div>
+          <div class="campo">
+            <label for="cupo">Cupo maximo <span class="obligatorio" aria-hidden="true">*</span></label>
+            <input type="number" id="cupo" name="cupo" value="20" min="2" required>
+            <span class="ayuda">No puede quedar por debajo de los 2 estudiantes ya matriculados (RN-26).</span>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="docente">Docente titular</label>
+          <select id="docente" name="docente">
+            <option selected>Sin asignar</option>
+            <option>DOC-001 Mejia Ruiz, Carlos Andres (Matematicas)</option>
+            <option>DOC-002 Gomez Pena, Marta Lucia (Humanidades)</option>
+            <option>DOC-003 Salazar Torres, Jorge Ivan (Ciencias Naturales)</option>
+            <option>DOC-004 Perez Mora, Diana Carolina (Tecnologia)</option>
+          </select>
+          <span class="ayuda">
+            Un curso puede existir sin docente mientras se define la asignacion.
+            Sin titular no se pueden registrar calificaciones.
+          </span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Cortes evaluativos</legend>
+        <p>
+          Los porcentajes deben sumar exactamente 100 % (RN-10).
+          El numero de cortes lo decide cada curso: Tecnologia e Informatica usa dos de 50 %.
+        </p>
+
+        <div class="tabla-marco">
+          <table class="datos">
+            <thead>
+              <tr>
+                <th scope="col">Corte</th>
+                <th scope="col">Descripcion</th>
+                <th scope="col">Porcentaje</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><input type="text" value="Primer corte" aria-label="Descripcion del corte 1"></td>
+                <td><input type="number" value="30" min="1" max="100" aria-label="Porcentaje del corte 1"></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><input type="text" value="Segundo corte" aria-label="Descripcion del corte 2"></td>
+                <td><input type="number" value="30" min="1" max="100" aria-label="Porcentaje del corte 2"></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><input type="text" value="Corte final" aria-label="Descripcion del corte 3"></td>
+                <td><input type="number" value="40" min="1" max="100" aria-label="Porcentaje del corte 3"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mensaje mensaje-exito">
+          <span class="icono" aria-hidden="true">&#10003;</span>
+          <span><strong>Los porcentajes suman 100 %.</strong> La configuracion es valida.</span>
+        </div>
+
+        <div class="mensaje mensaje-error">
+          <span class="icono" aria-hidden="true">!</span>
+          <span><strong>Los porcentajes suman 110 %, deben sumar 100 %.</strong>
+          Ajuste los valores antes de guardar. Asi se veria el rechazo si el total no cuadrara.</span>
+        </div>
+
+        <a class="boton boton-secundario" href="curso-form.html">Agregar otro corte</a>
+      </fieldset>
+
+      <div class="acciones">
+        <button type="submit" class="boton boton-principal">Guardar curso</button>
+        <a class="boton boton-secundario" href="cursos.html">Cancelar</a>
+        <a class="boton boton-peligro" href="cursos.html">Inactivar curso</a>
+      </div>
+    </form>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5 &middot; <a href="panel.html">Volver al panel</a></p>
+</footer>
+
+</body>
+</html>
