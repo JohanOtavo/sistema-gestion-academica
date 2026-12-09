@@ -64,10 +64,10 @@ export class IdentityController {
     if (csrf) {
       const header = request.header('x-csrf-token');
       const origin = request.header('origin');
-      const forwardedHost = request.header('x-forwarded-host')?.split(',')[0].trim() ?? request.header('host');
-      const forwardedProto = request.header('x-forwarded-proto')?.split(',')[0].trim() ?? 'http';
-      const allowedOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : undefined;
-      if (!header || !origin || origin !== allowedOrigin || !timingSafeEqual(Buffer.from(digest(header)), Buffer.from(current.csrf_hash))) {
+      const allowlist = new Set((process.env.APP_ALLOWED_ORIGINS ?? 'http://localhost:8088,http://127.0.0.1:8088').split(',').map((value) => value.trim()).filter(Boolean).map((value) => new URL(value).origin));
+      const candidate = Buffer.from(digest(header ?? ''));
+      const expected = Buffer.from(current.csrf_hash);
+      if (!header || !origin || !allowlist.has(origin) || candidate.length !== expected.length || !timingSafeEqual(candidate, expected)) {
         throw new ForbiddenException({ code: 'CSRF_REJECTED', message: 'No fue posible validar el origen de la solicitud.' });
       }
     }
@@ -222,9 +222,9 @@ export class IdentityController {
   async account(@Req() request: Request) {
     await this.session(request, 'ADMINISTRADOR');
     const id = this.accountId(request);
-    if (!/^\d+$/.test(id)) throw new UnauthorizedException({ code: 'ACCOUNT_NOT_FOUND', message: 'No se encontró la cuenta.' });
+    if (!/^\d+$/.test(id)) throw new NotFoundException({ code: 'ACCOUNT_NOT_FOUND', message: 'No se encontró la cuenta.' });
     const found = await this.database.query('SELECT * FROM account WHERE id=$1', [id]);
-    if (!found.rows[0]) throw new UnauthorizedException({ code: 'ACCOUNT_NOT_FOUND', message: 'No se encontró la cuenta.' });
+    if (!found.rows[0]) throw new NotFoundException({ code: 'ACCOUNT_NOT_FOUND', message: 'No se encontró la cuenta.' });
     return present(found.rows[0]);
   }
 
@@ -233,12 +233,13 @@ export class IdentityController {
     await this.session(request, 'ADMINISTRADOR', true);
     if (!this.validRole(body.role)) throw new UnprocessableEntityException({ code: 'VALIDATION_ERROR', message: 'Selecciona un rol válido.' });
     const id = this.accountId(request);
+    if (!/^\d+$/.test(id)) throw new NotFoundException({ code: 'ACCOUNT_NOT_FOUND', message: 'No se encontró la cuenta.' });
     if (body.role !== 'ADMINISTRADOR') {
       const current = await this.database.query('SELECT role,status FROM account WHERE id=$1', [id]);
       if (current.rows[0]?.role === 'ADMINISTRADOR' && current.rows[0]?.status === 'ACTIVO') await this.preserveAdministrator(id);
     }
     const result = await this.database.query('UPDATE account SET role=$1 WHERE id=$2 RETURNING *', [body.role, id]);
-    if (!result.rows[0]) throw new UnauthorizedException({ code: 'ACCOUNT_NOT_FOUND', message: 'No se encontró la cuenta.' });
+    if (!result.rows[0]) throw new NotFoundException({ code: 'ACCOUNT_NOT_FOUND', message: 'No se encontró la cuenta.' });
     return present(result.rows[0]);
   }
 
@@ -247,12 +248,13 @@ export class IdentityController {
     await this.session(request, 'ADMINISTRADOR', true);
     if (body.status !== 'ACTIVO' && body.status !== 'INACTIVO') throw new UnprocessableEntityException({ code: 'VALIDATION_ERROR', message: 'Selecciona un estado válido.' });
     const id = this.accountId(request);
+    if (!/^\d+$/.test(id)) throw new NotFoundException({ code: 'ACCOUNT_NOT_FOUND', message: 'No se encontró la cuenta.' });
     if (body.status === 'INACTIVO') {
       const current = await this.database.query('SELECT role,status FROM account WHERE id=$1', [id]);
       if (current.rows[0]?.role === 'ADMINISTRADOR' && current.rows[0]?.status === 'ACTIVO') await this.preserveAdministrator(id);
     }
     const result = await this.database.query('UPDATE account SET status=$1 WHERE id=$2 RETURNING *', [body.status, id]);
-    if (!result.rows[0]) throw new UnauthorizedException({ code: 'ACCOUNT_NOT_FOUND', message: 'No se encontró la cuenta.' });
+    if (!result.rows[0]) throw new NotFoundException({ code: 'ACCOUNT_NOT_FOUND', message: 'No se encontró la cuenta.' });
     if (body.status === 'INACTIVO') await this.database.query('DELETE FROM account_session WHERE account_id=$1', [id]);
     return present(result.rows[0]);
   }
@@ -263,7 +265,7 @@ export class IdentityController {
     const current = await this.session(request, undefined, true);
     const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
     const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
-    if (newPassword.length < 8) throw new UnprocessableEntityException({ code: 'VALIDATION_ERROR', message: 'La nueva contraseña debe tener al menos ocho caracteres.' });
+    if (newPassword.length < 8 || newPassword.length > 128) throw new UnprocessableEntityException({ code: 'VALIDATION_ERROR', message: 'La nueva contraseña debe tener entre ocho y 128 caracteres.' });
     const account = await this.database.query('SELECT password_hash,password_salt FROM account WHERE id=$1', [current.id]);
     const hash = await this.database.hashPassword(currentPassword, String(account.rows[0].password_salt));
     if (!timingSafeEqual(Buffer.from(hash), Buffer.from(String(account.rows[0].password_hash)))) throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS', message: 'La contraseña actual no es correcta.' });

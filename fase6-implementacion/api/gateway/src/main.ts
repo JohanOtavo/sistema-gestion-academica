@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { ServerResponse } from 'node:http';
 import { NestFactory } from '@nestjs/core';
 import type { Request, Response, NextFunction } from 'express';
@@ -39,6 +39,28 @@ function requireTarget(name: string): string {
   return value;
 }
 
+function safeEqual(left: string, right: string): boolean {
+  const a = Buffer.from(left);
+  const b = Buffer.from(right);
+  return a.length === b.length && a.length > 0 && timingSafeEqual(a, b);
+}
+
+function allowedOrigins(): Set<string> {
+  return new Set((process.env.APP_ALLOWED_ORIGINS ?? 'http://localhost:8088,http://127.0.0.1:8088')
+    .split(',').map((origin) => origin.trim()).filter(Boolean).map((origin) => new URL(origin).origin));
+}
+
+const attempts = new Map<string, number[]>();
+function rateLimited(key: string, limit: number, windowMs: number): boolean {
+  const now = Date.now();
+  const recent = (attempts.get(key) ?? []).filter((time) => now - time < windowMs);
+  if (recent.length >= limit) { attempts.set(key, recent); return true; }
+  recent.push(now);
+  attempts.set(key, recent);
+  if (attempts.size > 10_000) for (const [entry, values] of attempts) if (values.every((time) => now - time >= windowMs)) attempts.delete(entry);
+  return false;
+}
+
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   app.enableShutdownHooks();
@@ -61,13 +83,29 @@ async function bootstrap(): Promise<void> {
   ];
 
   const server = app.getHttpAdapter().getInstance();
+  const trustedOrigins = allowedOrigins();
+  const serviceToken = requireTarget('SERVICE_API_TOKEN');
+  if (serviceToken.length < 32) throw new Error('SERVICE_API_TOKEN debe tener al menos 32 caracteres.');
   server.use(async (request: Request, response: Response, next: NextFunction) => {
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('X-Frame-Options', 'DENY');
+    response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    response.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     const incoming = request.header('x-correlation-id');
     const traceId = incoming && /^[0-9a-f-]{36}$/i.test(incoming) ? incoming : randomUUID();
     request.headers['x-correlation-id'] = traceId;
     response.setHeader('X-Correlation-Id', traceId);
 
     const path = request.path;
+    const sensitiveLimit = path === '/v1/sessions' ? { count: 10, window: 15 * 60_000 } : path === '/v1/password-reset-requests' ? { count: 3, window: 60 * 60_000 } : undefined;
+    if (sensitiveLimit) {
+      const client = request.socket.remoteAddress ?? 'unknown';
+      if (rateLimited(`${client}:${path}`, sensitiveLimit.count, sensitiveLimit.window)) {
+        response.setHeader('Retry-After', String(Math.ceil(sensitiveLimit.window / 1000)));
+        response.status(429).json({ code: 'RATE_LIMITED', message: 'Se alcanzó el límite de solicitudes. Intenta más tarde.', traceId });
+        return;
+      }
+    }
     const route = routes.find((candidate) => candidate.matches(path));
     if (route?.adminOnly) {
       try {
@@ -84,13 +122,14 @@ async function bootstrap(): Promise<void> {
           return;
         }
         if (!['GET','HEAD','OPTIONS'].includes(request.method)) {
-          const expectedOrigin = `${request.header('x-forwarded-proto') ?? 'http'}://${request.header('x-forwarded-host')?.split(',')[0].trim() ?? request.header('host')}`;
-          if (!request.header('x-csrf-token') || request.header('x-csrf-token') !== identity.csrfToken || request.header('origin') !== expectedOrigin) {
+          const origin = request.header('origin');
+          if (!request.header('x-csrf-token') || !safeEqual(request.header('x-csrf-token')!, identity.csrfToken ?? '') || !origin || !trustedOrigins.has(origin)) {
             response.status(403).json({ code: 'CSRF_REJECTED', message: 'No fue posible validar el origen de la solicitud.', traceId });
             return;
           }
         }
         request.headers['x-sga-authorized-role'] = 'ADMINISTRADOR';
+        request.headers['x-sga-service-token'] = serviceToken;
       } catch {
         response.status(503).json({ code: 'AUTHORIZATION_UNAVAILABLE', message: 'No fue posible validar la sesión.', traceId });
         return;
