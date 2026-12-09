@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olvide mi contrasena | SGA</title>
+<link rel="stylesheet" href="css/sga.css">
+</head>
+<body class="acceso-pantalla">
+
+<div class="reticula" aria-hidden="true"></div>
+
+<main class="acceso-caja">
+  <div class="sello" aria-hidden="true">SGA</div>
+  <h1>Olvide mi contrasena</h1>
+  <p class="lema">Le enviaremos un enlace a su correo institucional</p>
+
+  <form action="recuperar-enviado.html" method="get">
+    <div class="campo">
+      <label for="correo">Correo institucional</label>
+      <input type="email" id="correo" name="correo" autocomplete="username"
+             placeholder="nombre.apellido@sga.edu.co" required>
+      <span class="ayuda">El mismo con el que ingresa al sistema.</span>
+    </div>
+
+    <button type="submit" class="boton boton-principal">Enviarme el enlace</button>
+  </form>
+
+  <div class="acceso-pie">
+    <p>
+      <a href="index.html">Volver al acceso</a>
+    </p>
+    <p>
+      El enlace sirve <strong>una sola vez</strong> y vence a los <strong>30 minutos</strong>.
+      Si no lo usa a tiempo, puede pedir otro.
+    </p>
+  </div>
+</main>
+
+</body>
+</html>

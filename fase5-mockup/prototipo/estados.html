@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalogo de mensajes | SGA</title>
+<link rel="stylesheet" href="css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="index.html">SGA <span>Catalogo de mensajes</span></a>
+    <div class="barra-usuario">
+      <a href="index.html">Volver al acceso</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu del catalogo">
+    <h2>Secciones</h2>
+    <a href="#confirmacion">Confirmacion</a>
+    <a href="#error">Error</a>
+    <a href="#aviso">Aviso</a>
+    <a href="#informacion">Informacion</a>
+    <a href="#vacio">Estado vacio</a>
+    <a href="#campos">Errores de campo</a>
+    <h2>Pantallas</h2>
+    <a href="index.html">Acceso</a>
+    <a href="admin/panel.html">Administracion</a>
+    <a href="docente/panel.html">Docente</a>
+    <a href="estudiante/panel.html">Estudiante</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <h1>Catalogo de mensajes del sistema</h1>
+    <p>
+      Este es el Anexo A que RNF-10 exige: todo mensaje debe decir <strong>la causa</strong>
+      y <strong>la accion correctiva</strong>, en espanol y sin codigos tecnicos.
+      La Fase 2 lo prometio y lo dejo pendiente; aqui queda resuelto.
+    </p>
+
+    <h2 id="confirmacion">Confirmacion</h2>
+    <p>Dice que la operacion termino y con que resultado concreto.</p>
+
+    <div class="mensaje mensaje-exito">
+      <span class="icono" aria-hidden="true">&#10003;</span>
+      <span><strong>Matricula registrada correctamente.</strong>
+      Valentina Rios quedo inscrita en Matematicas II. El curso pasa de 20 a 21 cupos ocupados.</span>
+    </div>
+
+    <div class="mensaje mensaje-exito">
+      <span class="icono" aria-hidden="true">&#10003;</span>
+      <span><strong>Se registraron 4 notas del corte 2.</strong>
+      El sistema recalculo la definitiva. Quedan 4 notas pendientes del corte 3.</span>
+    </div>
+
+    <div class="mensaje mensaje-exito">
+      <span class="icono" aria-hidden="true">&#10003;</span>
+      <span><strong>Matricula cancelada.</strong>
+      Se libero un cupo en Matematicas II, que queda con 21 disponibles.</span>
+    </div>
+
+    <h2 id="error">Error</h2>
+    <p>
+      La operacion no se hizo. El mensaje dice por que y que hacer. Nunca culpa al
+      usuario ni muestra el nombre tecnico de la regla.
+    </p>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>El curso no tiene cupos disponibles.</strong>
+      Matematicas I tiene 4 de 4 lugares ocupados. Amplie el cupo o escoja otro grupo.</span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>El estudiante ya esta matriculado en este curso.</strong>
+      Tiene una matricula activa desde el 22 de julio.</span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>Usuario o contrasena incorrectos.</strong>
+      Verifique sus datos e intente de nuevo. Si no recuerda su contrasena,
+      use la opcion Olvide mi contrasena.</span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>No se guardo ninguna nota.</strong>
+      Una de las notas esta fuera del rango de 0.0 a 5.0. Corrijala y vuelva a guardar.</span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>No se puede inactivar a este docente.</strong>
+      Tiene 2 cursos asignados en el periodo activo. Reasignelos antes de continuar.</span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>No se puede cerrar el periodo todavia.</strong>
+      Hay 18 matriculas con cortes sin calificar.</span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>El enlace vencio o ya se uso.</strong>
+      Los enlaces de restablecimiento sirven una sola vez y duran 30 minutos.
+      Solicite uno nuevo para continuar.</span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>Alcanzo el maximo de solicitudes.</strong>
+      Se pueden pedir hasta 3 enlaces por hora. Intente de nuevo a las 14:35.</span>
+    </div>
+
+    <h2 id="aviso">Aviso</h2>
+    <p>La operacion se hizo, pero hay algo que conviene saber.</p>
+
+    <div class="mensaje mensaje-aviso">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>Matricula registrada. Alcanzo el tope de siete cursos.</strong>
+      No podra inscribir mas asignaturas en este periodo.</span>
+    </div>
+
+    <div class="mensaje mensaje-aviso">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>Su promedio del periodo esta por debajo de 3.0.</strong>
+      Acerquese a coordinacion academica para revisar su situacion.</span>
+    </div>
+
+    <div class="mensaje mensaje-aviso">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>Debe cambiar su contrasena antes de continuar.</strong>
+      La asigno la administradora y solo sirve para este primer ingreso.</span>
+    </div>
+
+    <h2 id="informacion">Informacion</h2>
+    <p>Explica una regla antes de que el usuario choque con ella.</p>
+
+    <div class="mensaje mensaje-info">
+      <span class="icono" aria-hidden="true">i</span>
+      <span><strong>Solo puede haber un periodo activo a la vez.</strong>
+      Para activar 2027-1 debe cerrar antes el periodo 2026-2.</span>
+    </div>
+
+    <div class="mensaje mensaje-info">
+      <span class="icono" aria-hidden="true">i</span>
+      <span><strong>Las contrasenas no se pueden consultar, solo restablecer.</strong>
+      El sistema guarda unicamente su resumen criptografico.</span>
+    </div>
+
+    <div class="mensaje mensaje-info">
+      <span class="icono" aria-hidden="true">i</span>
+      <span><strong>Si existe una cuenta con ese correo, le enviamos un enlace.</strong>
+      Llega en un par de minutos. Revise tambien la carpeta de correo no deseado.</span>
+    </div>
+
+    <h2 id="vacio">Estado vacio</h2>
+    <p>
+      No es un error: no hay datos todavia. Dice que falta y ofrece el siguiente paso,
+      en vez de dejar una tabla en blanco.
+    </p>
+
+    <div class="vacio">
+      <p><strong>Este curso todavia no tiene estudiantes matriculados.</strong></p>
+      <p>La lista aparecera aqui en cuanto registre la primera matricula.</p>
+      <a class="boton boton-principal" href="admin/matricular.html">Matricular un estudiante</a>
+    </div>
+
+    <div class="vacio">
+      <p><strong>No se encontraron estudiantes con ese criterio.</strong></p>
+      <p>Revise la escritura del nombre o del documento, o quite algun filtro.</p>
+      <a class="boton boton-secundario" href="admin/estudiantes.html">Quitar filtros</a>
+    </div>
+
+    <h2 id="campos">Errores de campo</h2>
+    <p>
+      Se muestran junto al campo que los produce. El color por si solo no comunica:
+      siempre hay texto, y el borde cambia de grosor (RNF-12).
+    </p>
+
+    <div class="tarjeta">
+      <div class="campo con-error">
+        <label for="doc">Numero de documento</label>
+        <input type="text" id="doc" value="1098765401" aria-describedby="e1">
+        <span class="error-campo" id="e1">
+          Ya existe una persona registrada con este documento: Valentina Rios Cardenas.
+        </span>
+      </div>
+
+      <div class="campo con-error">
+        <label for="nota">Nota del corte</label>
+        <input type="number" id="nota" value="5.5" aria-describedby="e2">
+        <span class="error-campo" id="e2">La nota debe estar entre 0.0 y 5.0</span>
+      </div>
+
+      <div class="campo con-error">
+        <label for="cupo">Cupo maximo</label>
+        <input type="number" id="cupo" value="1" aria-describedby="e3">
+        <span class="error-campo" id="e3">
+          El cupo no puede ser menor que los 4 estudiantes ya matriculados.
+        </span>
+      </div>
+
+      <div class="campo con-error">
+        <label for="fin">Fecha de fin del periodo</label>
+        <input type="date" id="fin" value="2026-01-10" aria-describedby="e4">
+        <span class="error-campo" id="e4">
+          La fecha de fin debe ser posterior a la de inicio (20 de julio de 2026).
+        </span>
+      </div>
+    </div>
+
+    <h2 id="neutros">Mensajes que no revelan informacion</h2>
+    <p>
+      Dos mensajes del sistema estan redactados a proposito para <strong>no</strong> decir
+      lo que saben. No es descuido: decirlo seria una fuga.
+    </p>
+    <div class="tabla-marco">
+      <table class="datos apilable">
+        <caption>Mensajes deliberadamente neutros</caption>
+        <thead>
+          <tr>
+            <th scope="col">Donde</th>
+            <th scope="col">Que dice</th>
+            <th scope="col">Que esconde y por que</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-rotulo="Donde">Inicio de sesion</td>
+            <td data-rotulo="Que dice">Usuario o contrasena incorrectos</td>
+            <td data-rotulo="Por que">No dice cual de los dos fallo: revelarlo confirmaria que correos estan registrados</td>
+          </tr>
+          <tr>
+            <td data-rotulo="Donde">Olvide mi contrasena</td>
+            <td data-rotulo="Que dice">Si existe una cuenta con ese correo, le enviamos un enlace</td>
+            <td data-rotulo="Por que">Responde igual exista o no la cuenta (RN-29), y con cuenta inactiva tampoco envia nada</td>
+          </tr>
+          <tr>
+            <td data-rotulo="Donde">Enlace de restablecimiento</td>
+            <td data-rotulo="Que dice">El enlace vencio o ya se uso</td>
+            <td data-rotulo="Por que">No distingue entre vencido, usado o cuenta inactiva</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Como se escriben</h2>
+    <div class="tabla-marco">
+      <table class="datos apilable">
+        <caption>Reglas de redaccion que sigue todo el catalogo</caption>
+        <thead>
+          <tr>
+            <th scope="col">Asi no</th>
+            <th scope="col">Asi si</th>
+            <th scope="col">Por que</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-rotulo="Asi no">Error RN-05</td>
+            <td data-rotulo="Asi si">El curso no tiene cupos disponibles</td>
+            <td data-rotulo="Por que">El usuario no conoce el catalogo de reglas</td>
+          </tr>
+          <tr>
+            <td data-rotulo="Asi no">Operacion invalida</td>
+            <td data-rotulo="Asi si">El estudiante ya esta matriculado en este curso</td>
+            <td data-rotulo="Por que">Decir que fallo, no que algo fallo</td>
+          </tr>
+          <tr>
+            <td data-rotulo="Asi no">Usted ingreso mal el dato</td>
+            <td data-rotulo="Asi si">La nota debe estar entre 0.0 y 5.0</td>
+            <td data-rotulo="Por que">El mensaje describe la regla, no culpa a nadie</td>
+          </tr>
+          <tr>
+            <td data-rotulo="Asi no">No se pudo completar</td>
+            <td data-rotulo="Asi si">No se guardo ninguna nota. Corrija la de Isabella y reintente</td>
+            <td data-rotulo="Por que">Siempre hay un siguiente paso</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5 &middot; <a href="index.html">Volver al acceso</a></p>
+</footer>
+
+</body>
+</html>

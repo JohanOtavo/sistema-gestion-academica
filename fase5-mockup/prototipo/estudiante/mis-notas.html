@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis notas | SGA Estudiante</title>
+<link rel="stylesheet" href="../css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="panel.html">SGA <span>Estudiante</span></a>
+    <div class="barra-usuario">
+      <span class="rol">Estudiante</span>
+      <span>Valentina Rios</span>
+      <a href="../index.html">Cerrar sesion</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu principal">
+    <h2>Mi informacion</h2>
+    <a href="panel.html">Mis cursos</a>
+    <a href="mis-notas.html" aria-current="page">Mis notas</a>
+    <h2>Otras vistas</h2>
+    <a href="../admin/panel.html">Vista administrativa</a>
+    <a href="../docente/panel.html">Vista del docente</a>
+    <h2>Mi cuenta</h2>
+    <a href="../perfil.html">Mi perfil</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <p class="ruta"><a href="panel.html">Mis cursos</a> &rsaquo; Mis notas</p>
+    <h1>Mis notas</h1>
+
+    <form class="filtros" action="mis-notas.html" method="get">
+      <div class="campo">
+        <label for="periodo">Periodo</label>
+        <select id="periodo" name="periodo">
+          <option selected>2026-2 (en curso)</option>
+          <option>2026-1 (cerrado)</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="curso">Curso</label>
+        <select id="curso" name="curso">
+          <option selected>Todos mis cursos</option>
+          <option>MAT-101 Matematicas I</option>
+          <option>LEN-201 Lengua Castellana II</option>
+          <option>CIE-101 Ciencias Naturales</option>
+          <option>SIS-101 Tecnologia e Informatica</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="vista">Mostrar</label>
+        <select id="vista" name="vista">
+          <option selected>Detalle por corte</option>
+          <option>Solo definitivas</option>
+        </select>
+      </div>
+      <button type="submit" class="boton boton-secundario">Consultar</button>
+    </form>
+
+    <section class="tarjeta">
+      <h2 style="margin-top:0">MAT-101 Matematicas I</h2>
+      <p>Mejia Ruiz, Carlos Andres &middot; 4 creditos</p>
+      <div class="tabla-marco">
+        <table class="datos apilable">
+          <thead>
+            <tr>
+              <th scope="col">Corte</th>
+              <th scope="col">Peso</th>
+              <th scope="col">Nota</th>
+              <th scope="col">Aporte</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-rotulo="Corte">Corte 1</td>
+              <td data-rotulo="Peso" class="numero">30 %</td>
+              <td data-rotulo="Nota" class="numero">4.0</td>
+              <td data-rotulo="Aporte" class="numero">1.20</td>
+            </tr>
+            <tr>
+              <td data-rotulo="Corte">Corte 2</td>
+              <td data-rotulo="Peso" class="numero">30 %</td>
+              <td data-rotulo="Nota" class="numero">3.0</td>
+              <td data-rotulo="Aporte" class="numero">0.90</td>
+            </tr>
+            <tr>
+              <td data-rotulo="Corte">Corte 3</td>
+              <td data-rotulo="Peso" class="numero">40 %</td>
+              <td data-rotulo="Nota" class="numero">5.0</td>
+              <td data-rotulo="Aporte" class="numero">2.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:16px">
+        <strong style="font-size:1.3rem">Definitiva: 4.1</strong>
+        <span class="estado estado-ok">Aprobada</span>
+      </p>
+      <p class="ayuda">Se aprueba con 3.0 o mas. El resultado se presenta con un decimal.</p>
+    </section>
+
+    <section class="tarjeta">
+      <h2 style="margin-top:0">LEN-201 Lengua Castellana II</h2>
+      <p>Gomez Pena, Marta Lucia &middot; 3 creditos</p>
+      <div class="tabla-marco">
+        <table class="datos apilable">
+          <thead>
+            <tr>
+              <th scope="col">Corte</th>
+              <th scope="col">Peso</th>
+              <th scope="col">Nota</th>
+              <th scope="col">Aporte</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-rotulo="Corte">Corte 1</td>
+              <td data-rotulo="Peso" class="numero">30 %</td>
+              <td data-rotulo="Nota" class="numero">4.3</td>
+              <td data-rotulo="Aporte" class="numero">1.29</td>
+            </tr>
+            <tr>
+              <td data-rotulo="Corte">Corte 2</td>
+              <td data-rotulo="Peso" class="numero">30 %</td>
+              <td data-rotulo="Nota" class="numero">4.0</td>
+              <td data-rotulo="Aporte" class="numero">1.20</td>
+            </tr>
+            <tr>
+              <td data-rotulo="Corte">Corte 3</td>
+              <td data-rotulo="Peso" class="numero">40 %</td>
+              <td data-rotulo="Nota"><span class="pendiente">Pendiente</span></td>
+              <td data-rotulo="Aporte"><span class="pendiente">Sin calcular</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:16px">
+        <strong>Definitiva: </strong>
+        <span class="estado estado-neutro">En curso, falta el corte 3</span>
+      </p>
+      <p class="ayuda">
+        Un corte sin calificar aparece como <strong>Pendiente</strong>, nunca como 0.0.
+        No son lo mismo: un cero es una nota, y pendiente significa que el docente
+        todavia no la registro.
+      </p>
+    </section>
+
+    <h2>Historial de periodos cerrados</h2>
+    <div class="tabla-marco">
+      <table class="datos apilable">
+        <caption>Periodo 2026-1, cerrado. Estas notas ya no cambian.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Curso</th>
+            <th scope="col">Creditos</th>
+            <th scope="col">Definitiva</th>
+            <th scope="col">Resultado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-rotulo="Curso">MAT-101 Matematicas I</td>
+            <td data-rotulo="Creditos" class="numero">4</td>
+            <td data-rotulo="Definitiva" class="numero">4.1</td>
+            <td data-rotulo="Resultado"><span class="estado estado-ok">Aprobada</span></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Curso">LEN-101 Lengua Castellana I</td>
+            <td data-rotulo="Creditos" class="numero">3</td>
+            <td data-rotulo="Definitiva" class="numero">4.0</td>
+            <td data-rotulo="Resultado"><span class="estado estado-ok">Aprobada</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Aviso de riesgo academico</h2>
+    <div class="mensaje mensaje-aviso">
+      <span class="icono" aria-hidden="true">!</span>
+      <span>
+        <strong>Su promedio del periodo esta por debajo de 3.0.</strong>
+        Asi se veria el aviso si el promedio fuera inferior al minimo. Acerquese a
+        coordinacion academica para revisar su situacion.
+      </span>
+    </div>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5 &middot; <a href="../index.html">Cambiar de rol</a></p>
+</footer>
+
+</body>
+</html>

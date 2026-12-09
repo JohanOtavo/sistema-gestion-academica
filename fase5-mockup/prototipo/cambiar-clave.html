@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cambiar contrasena | SGA</title>
+<link rel="stylesheet" href="css/sga.css">
+</head>
+<body class="acceso-pantalla">
+
+<div class="reticula" aria-hidden="true"></div>
+
+<main class="acceso-caja">
+  <div class="sello" aria-hidden="true">SGA</div>
+  <h1>Cambie su contrasena</h1>
+  <p class="lema">Primer ingreso con la contrasena temporal</p>
+
+  <div class="mensaje mensaje-aviso">
+    <span class="icono" aria-hidden="true">!</span>
+    <span>
+      <strong>Debe cambiar su contrasena antes de continuar.</strong>
+      La asigno la administradora academica y solo sirve para este primer ingreso.
+    </span>
+  </div>
+
+  <form action="estudiante/panel.html" method="get">
+    <div class="campo">
+      <label for="actual">Contrasena temporal</label>
+      <input type="password" id="actual" name="actual" autocomplete="current-password" required>
+    </div>
+
+    <div class="campo">
+      <label for="nueva">Contrasena nueva</label>
+      <input type="password" id="nueva" name="nueva" autocomplete="new-password" minlength="8" required>
+      <span class="ayuda">Minimo 8 caracteres. Evite datos faciles de adivinar.</span>
+    </div>
+
+    <div class="campo con-error">
+      <label for="repetir">Repita la contrasena nueva</label>
+      <input type="password" id="repetir" name="repetir" autocomplete="new-password"
+             aria-describedby="error-repetir" required>
+      <span class="error-campo" id="error-repetir">
+        Las dos contrasenas no coinciden. Escriba la misma en ambos campos.
+      </span>
+    </div>
+
+    <button type="submit" class="boton boton-principal">Guardar y continuar</button>
+  </form>
+
+  <div class="acceso-pie">
+    <p>
+      El campo de arriba muestra a proposito el estado de error, para dejar ver
+      como se marcan los campos invalidos: borde grueso, color y <strong>texto</strong>.
+      El color por si solo no comunica (RNF-12).
+    </p>
+    <p><a href="index.html">Volver al acceso</a></p>
+  </div>
+</main>
+
+</body>
+</html>

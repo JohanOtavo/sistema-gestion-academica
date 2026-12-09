@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f8fc">
+<title>Panel docente | SGA</title>
+<link rel="stylesheet" href="../css/sga.css">
+</head>
+<body class="docente-dashboard">
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="docente-topbar">
+  <a class="docente-marca" href="panel.html" aria-label="SGA, inicio">
+    <span class="docente-logo" aria-hidden="true">S</span>
+    <span class="docente-marca-texto"><strong>SGA</strong><small>Gestión académica</small></span>
+  </a>
+  <form class="docente-busqueda" action="panel.html" method="get" role="search">
+    <label class="solo-lectores" for="buscar-panel">Buscar en el sistema</label>
+    <span aria-hidden="true">⌕</span>
+    <input id="buscar-panel" type="search" name="buscar" placeholder="Buscar cursos, estudiantes, notas…">
+    <kbd aria-hidden="true">⌘ K</kbd>
+  </form>
+  <div class="docente-usuario">
+    <a class="docente-notificacion" href="#recordatorios" aria-label="Notificaciones, 2 pendientes"><span aria-hidden="true">♧</span><i>2</i></a>
+    <span class="docente-avatar" aria-hidden="true">CM</span>
+    <span class="docente-usuario-texto"><strong>Carlos Mejía</strong><small>Docente</small></span>
+    <a class="docente-salir" href="../index.html">Salir</a>
+  </div>
+</header>
+
+<div class="docente-app">
+  <aside class="docente-sidebar" aria-label="Navegación docente">
+    <div class="docente-institucion"><span class="institucion-marca" aria-hidden="true">U</span><span><strong>SGA Institución</strong><small>Periodo 2026-2</small></span><span class="chevron" aria-hidden="true">⌄</span></div>
+    <p class="docente-nav-label">ESPACIO DOCENTE</p>
+    <nav class="docente-nav">
+      <a href="panel.html" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>Panel principal</a>
+      <a href="panel.html#clases"><span class="nav-icon" aria-hidden="true">▤</span>Mis cursos<span class="nav-count">2</span></a>
+      <a href="../admin/lista-clase.html"><span class="nav-icon" aria-hidden="true">♧</span>Estudiantes</a>
+      <a href="calificar.html"><span class="nav-icon" aria-hidden="true">◷</span>Asistencia</a>
+      <a href="calificar.html"><span class="nav-icon" aria-hidden="true">▣</span>Registrar notas<span class="nav-dot" aria-hidden="true"></span></a>
+      <a href="calificar.html"><span class="nav-icon" aria-hidden="true">▱</span>Actividades</a>
+      <a href="calificar.html"><span class="nav-icon" aria-hidden="true">⌁</span>Resultados</a>
+    </nav>
+    <p class="docente-nav-label docente-nav-label-sec">CUENTA</p>
+    <nav class="docente-nav">
+      <a href="../perfil.html"><span class="nav-icon" aria-hidden="true">⚙</span>Mi perfil</a>
+      <a href="../index.html"><span class="nav-icon" aria-hidden="true">↪</span>Cambiar de rol</a>
+    </nav>
+    <div class="docente-ayuda"><span class="ayuda-orbe" aria-hidden="true">✦</span><strong>¿Necesitas ayuda?</strong><p>Estamos aquí para acompañarte.</p><a href="../estados.html">Centro de ayuda <span aria-hidden="true">→</span></a></div>
+    <p class="docente-version">SGA · Grupo 6 <span>v1.0</span></p>
+  </aside>
+
+  <main class="docente-main" id="contenido">
+    <div class="docente-heading">
+      <div><p class="docente-breadcrumb">Espacio docente <span>›</span> Panel principal</p><h1>Panel principal</h1><p class="heading-caption">Un vistazo claro a tu jornada académica.</p></div>
+      <a class="fecha-periodo" href="#calendario"><span class="calendario-icono" aria-hidden="true">▦</span><span><small>PERIODO ACTIVO</small><strong>2026-2 <span aria-hidden="true">⌄</span></strong></span></a>
+    </div>
+
+    <section class="docente-hero" aria-labelledby="saludo-docente">
+      <div class="hero-copy"><span class="hero-kicker"><i></i> TU ESPACIO DE TRABAJO</span><h2 id="saludo-docente">¡Buenos días, Carlos! <span aria-hidden="true">✦</span></h2><p>Hoy tienes <strong>2 clases</strong> y <strong>4 notas pendientes</strong> por registrar. Vamos paso a paso.</p><a class="hero-action" href="calificar.html">Continuar con mis notas <span aria-hidden="true">→</span></a></div>
+      <div class="hero-visual" aria-hidden="true"><div class="hero-glow"></div><div class="hero-orbit hero-orbit-one"></div><div class="hero-orbit hero-orbit-two"></div><div class="hero-book">✦</div><div class="hero-plant"><i></i><i></i><i></i><b></b></div><div class="hero-note">2026 <span>·</span> 2</div></div>
+      <div class="hero-foot"><span class="hero-foot-dot"></span> Todo listo para una gran jornada <span class="hero-foot-line"></span></div>
+    </section>
+
+    <section class="metric-grid" aria-label="Resumen académico">
+      <article class="metric-card metric-blue"><div class="metric-top"><span class="metric-icon" aria-hidden="true">▤</span><span class="metric-trend">Hoy</span></div><strong class="metric-value">02</strong><span class="metric-label">Clases programadas</span><span class="metric-foot">Matemáticas I y II</span><div class="metric-spark spark-blue" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+      <article class="metric-card metric-green"><div class="metric-top"><span class="metric-icon" aria-hidden="true">♧</span><span class="metric-trend">2 cursos</span></div><strong class="metric-value">08</strong><span class="metric-label">Estudiantes activos</span><span class="metric-foot">En tus grupos asignados</span><div class="metric-spark spark-green" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+      <article class="metric-card metric-violet"><div class="metric-top"><span class="metric-icon" aria-hidden="true">▧</span><span class="metric-trend">62 %</span></div><strong class="metric-value">15<span class="metric-total">/24</span></strong><span class="metric-label">Calificaciones registradas</span><span class="metric-foot">Avance de los cortes</span><div class="metric-spark spark-violet" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+      <article class="metric-card metric-amber"><div class="metric-top"><span class="metric-icon" aria-hidden="true">◷</span><span class="metric-trend metric-alert">Requiere atención</span></div><strong class="metric-value">04</strong><span class="metric-label">Notas pendientes</span><span class="metric-foot">Corte 3 · fecha límite próxima</span><div class="metric-spark spark-amber" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
+    </section>
+
+    <section class="docente-quick" aria-labelledby="accesos-titulo"><div class="section-heading"><div><h2 id="accesos-titulo">Accesos rápidos</h2><p>Lo que más necesitas, a un clic.</p></div><a href="calificar.html">Ver todas <span aria-hidden="true">→</span></a></div><div class="quick-grid">
+      <a href="../admin/lista-clase.html" class="quick-card"><span class="quick-icon quick-icon-blue" aria-hidden="true">♧</span><span><strong>Lista de clase</strong><small>Consulta tus grupos</small></span><span class="quick-arrow" aria-hidden="true">↗</span></a>
+      <a href="calificar.html" class="quick-card"><span class="quick-icon quick-icon-violet" aria-hidden="true">▧</span><span><strong>Registrar notas</strong><small>Actualiza calificaciones</small></span><span class="quick-arrow" aria-hidden="true">↗</span></a>
+      <a href="#calendario" class="quick-card"><span class="quick-icon quick-icon-teal" aria-hidden="true">▦</span><span><strong>Mi horario</strong><small>Organiza tu jornada</small></span><span class="quick-arrow" aria-hidden="true">↗</span></a>
+      <a href="calificar.html" class="quick-card"><span class="quick-icon quick-icon-orange" aria-hidden="true">◷</span><span><strong>Cortes académicos</strong><small>Revisa el avance</small></span><span class="quick-arrow" aria-hidden="true">↗</span></a>
+    </div></section>
+
+    <div class="docente-lower-grid">
+      <section class="dashboard-card actividad-card" id="clases" aria-labelledby="actividades-titulo"><div class="section-heading"><div><h2 id="actividades-titulo">Próximas actividades</h2><p>Tu agenda académica más cercana.</p></div><a href="#agenda">Ver agenda</a></div><div class="activity-list">
+        <a class="activity-item" href="calificar.html"><span class="activity-date"><b>18</b><small>NOV</small></span><span class="activity-copy"><strong>Matemáticas I · Clase</strong><small>Álgebra lineal <span>·</span> 8:00 a. m.</small></span><span class="activity-tag tag-blue">En 40 min</span></a>
+        <a class="activity-item" href="calificar.html"><span class="activity-date date-violet"><b>18</b><small>NOV</small></span><span class="activity-copy"><strong>Matemáticas II · Clase</strong><small>Funciones y límites <span>·</span> 10:00 a. m.</small></span><span class="activity-tag tag-neutral">Hoy</span></a>
+        <a class="activity-item" href="calificar.html"><span class="activity-date date-amber"><b>21</b><small>NOV</small></span><span class="activity-copy"><strong>Cierre del corte 3</strong><small>Registro de calificaciones <span>·</span> 11:59 p. m.</small></span><span class="activity-tag tag-amber">Pendiente</span></a>
+      </div></section>
+
+      <section class="dashboard-card avance-card" aria-labelledby="avance-titulo"><div class="section-heading"><div><h2 id="avance-titulo">Avance de calificaciones</h2><p>Registro por corte, todos tus cursos.</p></div><a href="calificar.html" aria-label="Ver calificaciones">↗</a></div><div class="avance-visual"><div class="avance-ring" role="img" aria-label="62 por ciento de calificaciones registradas"><div><strong>62<small>%</small></strong><span>registradas</span></div></div><div class="avance-legend"><span><i class="legend-registrada"></i> Registradas <b>15</b></span><span><i class="legend-pendiente"></i> Pendientes <b>9</b></span><small>Meta del periodo <strong>100 %</strong></small></div></div><a class="avance-cta" href="calificar.html">Completar registro <span aria-hidden="true">→</span></a></section>
+    </div>
+
+    <div class="docente-lower-grid docente-lower-secondary">
+      <section class="dashboard-card rendimiento-card" aria-labelledby="rendimiento-titulo"><div class="section-heading"><div><h2 id="rendimiento-titulo">Rendimiento por curso</h2><p>Promedio del grupo en el periodo actual.</p></div><span class="small-select">Este periodo <span aria-hidden="true">⌄</span></span></div><div class="chart-legend"><span><i></i> Promedio del grupo</span><strong>Escala de 0 a 5</strong></div><div class="bar-chart" role="img" aria-label="Matemáticas I promedio 4.1, Matemáticas II promedio 3.8"><div class="chart-y"><span>5.0</span><span>4.0</span><span>3.0</span><span>2.0</span><span>0</span></div><div class="chart-area"><div class="chart-gridlines"><i></i><i></i><i></i><i></i><i></i></div><div class="chart-column"><div class="bar bar-one"><b>4.1</b></div><span>MAT-101</span></div><div class="chart-column"><div class="bar bar-two"><b>3.8</b></div><span>MAT-201</span></div><div class="chart-column"><div class="bar bar-three"><b>4.3</b></div><span>Promedio</span></div></div></div></section>
+      <section class="dashboard-card alertas-card" aria-labelledby="alertas-titulo"><div class="section-heading"><div><h2 id="alertas-titulo">Seguimiento del grupo</h2><p>Estudiantes que requieren acompañamiento.</p></div><a href="../admin/lista-clase.html">Ver lista</a></div><div class="alert-student"><span class="student-avatar avatar-rose">JR</span><span class="student-data"><strong>Juan Rodríguez</strong><small>MAT-101 · Promedio 2.8</small></span><span class="priority priority-high">Prioritario</span></div><div class="alert-student"><span class="student-avatar avatar-blue">AP</span><span class="student-data"><strong>Ana Pardo</strong><small>MAT-201 · 2 actividades pendientes</small></span><span class="priority priority-mid">Seguimiento</span></div><div class="alert-student"><span class="student-avatar avatar-green">LM</span><span class="student-data"><strong>Luis Moreno</strong><small>MAT-101 · Promedio 3.1</small></span><span class="priority priority-low">Al día</span></div></section>
+    </div>
+    <p class="docente-disclaimer">Información de ejemplo para el prototipo · Periodo académico 2026-2.</p>
+  </main>
+
+  <aside class="docente-rightbar" aria-label="Agenda y recordatorios">
+    <section class="right-widget calendar-widget" id="calendario" aria-labelledby="calendario-titulo"><div class="widget-heading"><h2 id="calendario-titulo">Calendario</h2><a href="#agenda" aria-label="Ver calendario completo">↗</a></div><div class="calendar-month"><button type="button" aria-label="Mes anterior">‹</button><strong>Noviembre 2026</strong><button type="button" aria-label="Mes siguiente">›</button></div><div class="calendar-grid" role="grid" aria-label="Noviembre 2026"><span>LU</span><span>MA</span><span>MI</span><span>JU</span><span>VI</span><span>SÁ</span><span>DO</span><span class="muted-day">26</span><span class="muted-day">27</span><span class="muted-day">28</span><span class="muted-day">29</span><span class="muted-day">30</span><span>31</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span class="day-active" aria-current="date">18</span><span class="day-event">19</span><span>20</span><span class="day-event">21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><span class="muted-day">1</span><span class="muted-day">2</span><span class="muted-day">3</span><span class="muted-day">4</span><span class="muted-day">5</span><span class="muted-day">6</span></div><div class="calendar-legend"><span><i></i> Hoy</span><span><i></i> Actividad</span></div></section>
+    <section class="right-widget schedule-widget" id="agenda" aria-labelledby="agenda-titulo"><div class="widget-heading"><div><h2 id="agenda-titulo">Horario de hoy</h2><p>Miércoles, 18 de noviembre</p></div><a href="#calendario">Ver todo</a></div><div class="schedule-list"><article class="schedule-item schedule-now"><time><strong>08:00</strong><span>09:30</span></time><i class="schedule-rail"></i><div class="schedule-detail"><span class="schedule-status">EN CURSO</span><strong>MAT-101 · Matemáticas I</strong><small>Álgebra lineal · Aula 204</small></div></article><article class="schedule-item"><time><strong>10:00</strong><span>11:30</span></time><i class="schedule-rail"></i><div class="schedule-detail"><strong>MAT-201 · Matemáticas II</strong><small>Funciones y límites · Aula 108</small></div></article></div><a class="schedule-footer" href="#clases">Abrir horario completo <span aria-hidden="true">→</span></a></section>
+    <section class="right-widget reminders-widget" id="recordatorios" aria-labelledby="recordatorios-titulo"><div class="widget-heading"><div><h2 id="recordatorios-titulo">Recordatorios</h2><p>Para que nada se quede atrás.</p></div><span class="reminder-count">2</span></div><a class="reminder-item" href="calificar.html"><span class="reminder-icon reminder-violet" aria-hidden="true">▧</span><span><strong>Registrar notas del corte</strong><small>4 estudiantes pendientes</small><small class="reminder-time">Vence en 3 días</small></span><span class="reminder-arrow" aria-hidden="true">›</span></a><a class="reminder-item" href="../admin/lista-clase.html"><span class="reminder-icon reminder-green" aria-hidden="true">♧</span><span><strong>Revisar seguimiento</strong><small>2 estudiantes requieren apoyo</small><small class="reminder-time">Esta semana</small></span><span class="reminder-arrow" aria-hidden="true">›</span></a><a class="reminders-link" href="calificar.html">Ver todos los recordatorios</a></section>
+    <div class="right-help"><span class="help-check" aria-hidden="true">✓</span><span><strong>Todo bajo control</strong><small>Tu información está al día.</small></span><span class="help-spark" aria-hidden="true">✦</span></div>
+  </aside>
+</div>
+</body>
+</html>

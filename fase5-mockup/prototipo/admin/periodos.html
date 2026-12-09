@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Periodos academicos | SGA Administracion</title>
+<link rel="stylesheet" href="../css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="panel.html">SGA <span>Administracion</span></a>
+    <div class="barra-usuario">
+      <span class="rol">Administradora</span>
+      <span>Laura Restrepo</span>
+      <a href="../index.html">Cerrar sesion</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu principal">
+    <h2>Personas</h2>
+    <a href="estudiantes.html">Estudiantes</a>
+    <a href="docentes.html">Docentes</a>
+    <a href="usuarios.html">Cuentas y roles</a>
+    <h2>Oferta academica</h2>
+    <a href="periodos.html" aria-current="page">Periodos</a>
+    <a href="cursos.html">Cursos</a>
+    <h2>Matricula</h2>
+    <a href="matricular.html">Matricular</a>
+    <a href="lista-clase.html">Listas de clase</a>
+    <h2>Panel</h2>
+    <a href="panel.html">Resumen</a>
+    <h2>Mi cuenta</h2>
+    <a href="../perfil.html">Mi perfil</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <p class="ruta"><a href="panel.html">Panel</a> &rsaquo; Periodos</p>
+    <h1>Periodos academicos</h1>
+
+    <div class="mensaje mensaje-info">
+      <span class="icono" aria-hidden="true">i</span>
+      <span><strong>Solo puede haber un periodo activo a la vez (RN-03).</strong>
+      Para activar 2027-1 debe cerrar antes el periodo 2026-2.</span>
+    </div>
+
+    <div class="resumen-listado">
+      <p>3 periodos registrados.</p>
+      <a class="boton boton-principal" href="periodos.html">Crear periodo</a>
+    </div>
+
+    <div class="tabla-marco">
+      <table class="datos apilable">
+        <caption>Periodos academicos y su estado</caption>
+        <thead>
+          <tr>
+            <th scope="col">Codigo</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Inicio</th>
+            <th scope="col">Fin</th>
+            <th scope="col">Cursos</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-rotulo="Codigo">2026-1</td>
+            <td data-rotulo="Nombre">Primer semestre de 2026</td>
+            <td data-rotulo="Inicio">02/02/2026</td>
+            <td data-rotulo="Fin">12/06/2026</td>
+            <td data-rotulo="Cursos" class="numero">2</td>
+            <td data-rotulo="Estado"><span class="estado estado-neutro">Cerrado</span></td>
+            <td data-rotulo="Acciones">Solo lectura</td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">2026-2</td>
+            <td data-rotulo="Nombre">Segundo semestre de 2026</td>
+            <td data-rotulo="Inicio">20/07/2026</td>
+            <td data-rotulo="Fin">27/11/2026</td>
+            <td data-rotulo="Cursos" class="numero">6</td>
+            <td data-rotulo="Estado"><span class="estado estado-ok">Activo</span></td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="periodos.html">Cerrar periodo</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">2027-1</td>
+            <td data-rotulo="Nombre">Primer semestre de 2027</td>
+            <td data-rotulo="Inicio">01/02/2027</td>
+            <td data-rotulo="Fin">11/06/2027</td>
+            <td data-rotulo="Cursos" class="numero">0</td>
+            <td data-rotulo="Estado"><span class="estado estado-alerta">Planeado</span></td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="periodos.html">Activar</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Cerrar el periodo 2026-2</h2>
+    <p>
+      Cerrar un periodo congela las notas definitivas, determina quien aprobo y deja
+      todo el registro en solo lectura (RN-17). Es una accion que no se deshace.
+    </p>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span>
+        <strong>No se puede cerrar el periodo todavia.</strong>
+        Hay 18 matriculas con cortes sin calificar. El periodo solo se cierra cuando
+        todas las notas estan registradas.
+        <a href="cursos.html">Ver que cursos faltan</a>
+      </span>
+    </div>
+
+    <form action="periodos.html" method="get">
+      <div class="campo">
+        <label for="confirmacion">Para confirmar, escriba el codigo del periodo</label>
+        <input type="text" id="confirmacion" name="confirmacion" placeholder="2026-2">
+        <span class="ayuda">Escribir el codigo evita cerrar un periodo por accidente.</span>
+      </div>
+      <div class="acciones">
+        <button type="submit" class="boton boton-peligro" aria-disabled="true">Cerrar periodo</button>
+        <a class="boton boton-secundario" href="panel.html">Volver</a>
+      </div>
+    </form>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5 &middot; <a href="panel.html">Volver al panel</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cursos | SGA Administracion</title>
+<link rel="stylesheet" href="../css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="panel.html">SGA <span>Administracion</span></a>
+    <div class="barra-usuario">
+      <span class="rol">Administradora</span>
+      <span>Laura Restrepo</span>
+      <a href="../index.html">Cerrar sesion</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu principal">
+    <h2>Personas</h2>
+    <a href="estudiantes.html">Estudiantes</a>
+    <a href="docentes.html">Docentes</a>
+    <a href="usuarios.html">Cuentas y roles</a>
+    <h2>Oferta academica</h2>
+    <a href="periodos.html">Periodos</a>
+    <a href="cursos.html" aria-current="page">Cursos</a>
+    <h2>Matricula</h2>
+    <a href="matricular.html">Matricular</a>
+    <a href="lista-clase.html">Listas de clase</a>
+    <h2>Panel</h2>
+    <a href="panel.html">Resumen</a>
+    <h2>Mi cuenta</h2>
+    <a href="../perfil.html">Mi perfil</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <p class="ruta"><a href="panel.html">Panel</a> &rsaquo; Cursos</p>
+    <h1>Cursos del periodo 2026-2</h1>
+
+    <form class="filtros" action="cursos.html" method="get" role="search">
+      <div class="campo">
+        <label for="buscar">Buscar por codigo o nombre</label>
+        <input type="search" id="buscar" name="buscar" placeholder="MAT-201, Matematicas">
+      </div>
+      <div class="campo">
+        <label for="periodo">Periodo</label>
+        <select id="periodo" name="periodo">
+          <option selected>2026-2 (activo)</option>
+          <option>2026-1 (cerrado)</option>
+          <option>2027-1 (planeado)</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="ocupacion">Ocupacion</label>
+        <select id="ocupacion" name="ocupacion">
+          <option selected>Todas</option>
+          <option>Solo con cupo disponible</option>
+          <option>Solo llenos</option>
+          <option>Sin docente asignado</option>
+        </select>
+      </div>
+      <button type="submit" class="boton boton-secundario">Filtrar</button>
+    </form>
+
+    <div class="resumen-listado">
+      <p>6 cursos ofertados, 23 matriculas activas.</p>
+      <a class="boton boton-principal" href="curso-form.html">Crear curso</a>
+    </div>
+
+    <div class="tabla-marco">
+      <table class="datos apilable">
+        <caption>Oferta academica del periodo activo</caption>
+        <thead>
+          <tr>
+            <th scope="col">Codigo</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Creditos</th>
+            <th scope="col">Docente</th>
+            <th scope="col">Cupo</th>
+            <th scope="col">Cortes</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-rotulo="Codigo">CIE-101</td>
+            <td data-rotulo="Nombre">Ciencias Naturales</td>
+            <td data-rotulo="Creditos" class="numero">4</td>
+            <td data-rotulo="Docente">Salazar Torres, Jorge Ivan</td>
+            <td data-rotulo="Cupo">5 de 20</td>
+            <td data-rotulo="Cortes">3 cortes, 100 %</td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="curso-form.html">Editar</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">LEN-201</td>
+            <td data-rotulo="Nombre">Lengua Castellana II</td>
+            <td data-rotulo="Creditos" class="numero">3</td>
+            <td data-rotulo="Docente">Gomez Pena, Marta Lucia</td>
+            <td data-rotulo="Cupo">5 de 25</td>
+            <td data-rotulo="Cortes">3 cortes, 100 %</td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="curso-form.html">Editar</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">MAT-101</td>
+            <td data-rotulo="Nombre">Matematicas I</td>
+            <td data-rotulo="Creditos" class="numero">4</td>
+            <td data-rotulo="Docente">Mejia Ruiz, Carlos Andres</td>
+            <td data-rotulo="Cupo"><span class="estado estado-error">4 de 4, lleno</span></td>
+            <td data-rotulo="Cortes">3 cortes, 100 %</td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="curso-form.html">Editar</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">MAT-201</td>
+            <td data-rotulo="Nombre">Matematicas II</td>
+            <td data-rotulo="Creditos" class="numero">4</td>
+            <td data-rotulo="Docente">Mejia Ruiz, Carlos Andres</td>
+            <td data-rotulo="Cupo">4 de 25</td>
+            <td data-rotulo="Cortes">3 cortes, 100 %</td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="curso-form.html">Editar</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">SIS-101</td>
+            <td data-rotulo="Nombre">Tecnologia e Informatica</td>
+            <td data-rotulo="Creditos" class="numero">2</td>
+            <td data-rotulo="Docente">Perez Mora, Diana Carolina</td>
+            <td data-rotulo="Cupo">3 de 15</td>
+            <td data-rotulo="Cortes">2 cortes, 100 %</td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="curso-form.html">Editar</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">SOC-101</td>
+            <td data-rotulo="Nombre">Ciencias Sociales</td>
+            <td data-rotulo="Creditos" class="numero">3</td>
+            <td data-rotulo="Docente"><span class="estado estado-alerta">Sin asignar</span></td>
+            <td data-rotulo="Cupo">2 de 20</td>
+            <td data-rotulo="Cortes">3 cortes, 100 %</td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="curso-form.html">Asignar docente</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="nota-prototipo">
+      El codigo de un curso es unico dentro de su periodo, no en todo el sistema (RN-20).
+      Por eso MAT-101 puede existir a la vez en 2026-1 y en 2026-2.
+    </p>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5 &middot; <a href="panel.html">Volver al panel</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docentes | SGA Administracion</title>
+<link rel="stylesheet" href="../css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="panel.html">SGA <span>Administracion</span></a>
+    <div class="barra-usuario">
+      <span class="rol">Administradora</span>
+      <span>Laura Restrepo</span>
+      <a href="../index.html">Cerrar sesion</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu principal">
+    <h2>Personas</h2>
+    <a href="estudiantes.html">Estudiantes</a>
+    <a href="docentes.html" aria-current="page">Docentes</a>
+    <a href="usuarios.html">Cuentas y roles</a>
+    <h2>Oferta academica</h2>
+    <a href="periodos.html">Periodos</a>
+    <a href="cursos.html">Cursos</a>
+    <h2>Matricula</h2>
+    <a href="matricular.html">Matricular</a>
+    <a href="lista-clase.html">Listas de clase</a>
+    <h2>Panel</h2>
+    <a href="panel.html">Resumen</a>
+    <h2>Mi cuenta</h2>
+    <a href="../perfil.html">Mi perfil</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <p class="ruta"><a href="panel.html">Panel</a> &rsaquo; Docentes</p>
+    <h1>Docentes</h1>
+
+    <form class="filtros" action="docentes.html" method="get" role="search">
+      <div class="campo">
+        <label for="buscar">Buscar por nombre o codigo</label>
+        <input type="search" id="buscar" name="buscar" placeholder="Mejia, DOC-001">
+      </div>
+      <div class="campo">
+        <label for="area">Area de conocimiento</label>
+        <select id="area" name="area">
+          <option selected>Todas</option>
+          <option>Matematicas</option>
+          <option>Humanidades</option>
+          <option>Ciencias Naturales</option>
+          <option>Tecnologia</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="estado">Estado</label>
+        <select id="estado" name="estado">
+          <option selected>Activos</option>
+          <option>Inactivos</option>
+        </select>
+      </div>
+      <button type="submit" class="boton boton-secundario">Filtrar</button>
+    </form>
+
+    <div class="resumen-listado">
+      <p>4 docentes activos.</p>
+      <a class="boton boton-principal" href="docentes.html">Registrar docente</a>
+    </div>
+
+    <div class="tabla-marco">
+      <table class="datos apilable">
+        <caption>Planta docente y cursos asignados en el periodo 2026-2</caption>
+        <thead>
+          <tr>
+            <th scope="col">Codigo</th>
+            <th scope="col">Apellidos y nombres</th>
+            <th scope="col">Area</th>
+            <th scope="col">Cursos asignados</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-rotulo="Codigo">DOC-002</td>
+            <td data-rotulo="Docente">Gomez Pena, Marta Lucia</td>
+            <td data-rotulo="Area">Humanidades</td>
+            <td data-rotulo="Cursos">LEN-201</td>
+            <td data-rotulo="Estado"><span class="estado estado-ok">Activo</span></td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="docentes.html">Editar</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">DOC-001</td>
+            <td data-rotulo="Docente">Mejia Ruiz, Carlos Andres</td>
+            <td data-rotulo="Area">Matematicas</td>
+            <td data-rotulo="Cursos">MAT-101, MAT-201</td>
+            <td data-rotulo="Estado"><span class="estado estado-ok">Activo</span></td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="docentes.html">Editar</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">DOC-004</td>
+            <td data-rotulo="Docente">Perez Mora, Diana Carolina</td>
+            <td data-rotulo="Area">Tecnologia</td>
+            <td data-rotulo="Cursos">SIS-101</td>
+            <td data-rotulo="Estado"><span class="estado estado-ok">Activo</span></td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="docentes.html">Editar</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">DOC-003</td>
+            <td data-rotulo="Docente">Salazar Torres, Jorge Ivan</td>
+            <td data-rotulo="Area">Ciencias Naturales</td>
+            <td data-rotulo="Cursos">CIE-101</td>
+            <td data-rotulo="Estado"><span class="estado estado-ok">Activo</span></td>
+            <td data-rotulo="Acciones"><a class="enlace-accion" href="docentes.html">Editar</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Al intentar inactivar un docente con cursos vigentes</h2>
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span>
+        <strong>No se puede inactivar a Carlos Andres Mejia Ruiz.</strong>
+        Tiene 2 cursos asignados en el periodo activo: MAT-101 y MAT-201.
+        Reasigne esos cursos a otro docente antes de inactivarlo (RN-24).
+        <a href="cursos.html">Ir a cursos</a>
+      </span>
+    </div>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5 &middot; <a href="panel.html">Volver al panel</a></p>
+</footer>
+
+</body>
+</html>

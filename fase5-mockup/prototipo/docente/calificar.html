@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registrar notas | SGA Docente</title>
+<link rel="stylesheet" href="../css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="panel.html">SGA <span>Docente</span></a>
+    <div class="barra-usuario">
+      <span class="rol">Docente</span>
+      <span>Carlos Andres Mejia</span>
+      <a href="../index.html">Cerrar sesion</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu principal">
+    <h2>Mi trabajo</h2>
+    <a href="panel.html">Mis cursos</a>
+    <a href="calificar.html" aria-current="page">Registrar notas</a>
+    <h2>Otras vistas</h2>
+    <a href="../admin/panel.html">Vista administrativa</a>
+    <a href="../estudiante/panel.html">Vista del estudiante</a>
+    <h2>Mi cuenta</h2>
+    <a href="../perfil.html">Mi perfil</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <p class="ruta"><a href="panel.html">Mis cursos</a> &rsaquo; Registrar notas</p>
+    <h1>Registrar calificaciones</h1>
+
+    <form class="filtros" action="calificar.html" method="get">
+      <div class="campo">
+        <label for="curso">Curso</label>
+        <select id="curso" name="curso">
+          <option selected>MAT-101 Matematicas I</option>
+          <option>MAT-201 Matematicas II</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="corte">Corte</label>
+        <select id="corte" name="corte">
+          <option>Corte 1 (30 %)</option>
+          <option selected>Corte 2 (30 %)</option>
+          <option>Corte 3 (40 %)</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="periodo">Periodo</label>
+        <select id="periodo" name="periodo" disabled>
+          <option selected>2026-2 (activo)</option>
+        </select>
+      </div>
+      <button type="submit" class="boton boton-secundario">Cargar lista</button>
+    </form>
+
+    <form action="calificar.html" method="get">
+      <div class="resumen-listado">
+        <p>MAT-101 Matematicas I &middot; corte 2 &middot; 4 estudiantes &middot; 2 notas pendientes</p>
+      </div>
+
+      <div class="tabla-marco">
+        <table class="datos">
+          <caption>
+            Escala de 0.0 a 5.0 con un decimal (RN-09). Puede guardar parcialmente
+            y volver despues: lo ya digitado no se pierde.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Codigo</th>
+              <th scope="col">Estudiante</th>
+              <th scope="col">Corte 1</th>
+              <th scope="col">Nota del corte 2</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>EST-2026-001</td>
+              <td><label for="n1">Rios Cardenas, Valentina</label></td>
+              <td class="numero">4.0</td>
+              <td><input type="number" id="n1" value="3.0" min="0" max="5" step="0.1"></td>
+              <td><span class="estado estado-ok">Registrada</span></td>
+            </tr>
+            <tr>
+              <td>EST-2026-005</td>
+              <td><label for="n2">Pineda Rojas, Camila Andrea</label></td>
+              <td class="numero">3.9</td>
+              <td><input type="number" id="n2" value="4.1" min="0" max="5" step="0.1"></td>
+              <td><span class="estado estado-ok">Registrada</span></td>
+            </tr>
+            <tr>
+              <td>EST-2026-006</td>
+              <td><label for="n3">Arango Velez, Sebastian</label></td>
+              <td class="numero">2.6</td>
+              <td><input type="number" id="n3" value="" min="0" max="5" step="0.1"
+                         placeholder="Sin calificar"></td>
+              <td><span class="pendiente">Pendiente</span></td>
+            </tr>
+            <tr class="con-error">
+              <td>EST-2026-007</td>
+              <td><label for="n4">Quintero Marin, Isabella</label></td>
+              <td class="numero">4.7</td>
+              <td>
+                <input type="number" id="n4" value="5.5" min="0" max="5" step="0.1"
+                       aria-describedby="error-n4">
+                <span class="error-campo" id="error-n4">La nota debe estar entre 0.0 y 5.0</span>
+              </td>
+              <td><span class="estado estado-error">Fuera de rango</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mensaje mensaje-error">
+        <span class="icono" aria-hidden="true">!</span>
+        <span>
+          <strong>No se guardo ninguna nota.</strong>
+          La nota de Isabella Quintero (5.5) esta fuera del rango permitido.
+          Corrijala y vuelva a guardar: el lote se guarda completo o no se guarda.
+        </span>
+      </div>
+
+      <div class="acciones">
+        <button type="submit" class="boton boton-principal">Guardar notas del corte</button>
+        <a class="boton boton-secundario" href="panel.html">Volver a mis cursos</a>
+      </div>
+    </form>
+
+    <h2>Al guardar correctamente</h2>
+    <div class="mensaje mensaje-exito">
+      <span class="icono" aria-hidden="true">&#10003;</span>
+      <span>
+        <strong>Se registraron 4 notas del corte 2.</strong>
+        El sistema recalculo la definitiva de las matriculas afectadas.
+        Quedan 4 notas pendientes del corte 3.
+      </span>
+    </div>
+
+    <h2>Al corregir una nota ya registrada</h2>
+    <div class="mensaje mensaje-aviso">
+      <span class="icono" aria-hidden="true">!</span>
+      <span>
+        <strong>Esta modificando una nota ya registrada.</strong>
+        Valentina Rios pasa de 3.0 a 3.5 en el corte 2. El cambio queda en la
+        bitacora con su nombre y la fecha (RN-18), y no se puede borrar.
+      </span>
+    </div>
+
+    <h2>Cuando el periodo ya esta cerrado</h2>
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span>
+        <strong>El periodo 2026-1 esta cerrado.</strong>
+        Sus calificaciones son de solo lectura (RN-17). Si necesita corregir una nota,
+        solicitelo a la coordinacion academica.
+      </span>
+    </div>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5 &middot; <a href="../index.html">Cambiar de rol</a></p>
+</footer>
+
+</body>
+</html>
