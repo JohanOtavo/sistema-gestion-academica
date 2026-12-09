@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cambiar contrasena | SGA</title>
+<link rel="stylesheet" href="css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="estudiante/panel.html">SGA <span>Estudiante</span></a>
+    <div class="barra-usuario">
+      <span class="rol">Estudiante</span>
+      <span>Valentina Rios</span>
+      <a href="index.html">Cerrar sesion</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu principal">
+    <h2>Mi informacion</h2>
+    <a href="estudiante/panel.html">Mis cursos</a>
+    <a href="estudiante/mis-notas.html">Mis notas</a>
+    <h2>Mi cuenta</h2>
+    <a href="perfil.html" aria-current="page">Mi perfil</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <p class="ruta"><a href="estudiante/panel.html">Panel</a> &rsaquo; <a href="perfil.html">Mi perfil</a> &rsaquo; Cambiar contrasena</p>
+
+    <h1>Cambiar contrasena</h1>
+    <p>
+      Cambiarla cuando usted quiera, sin haberla olvidado. Si la olvido, el camino es otro:
+      el <a href="recuperar.html">enlace por correo</a> del acceso.
+    </p>
+
+    <form class="tarjeta" action="perfil.html" method="get">
+      <div class="campo">
+        <label for="actual">Contrasena actual <span class="obligatorio">*</span></label>
+        <input type="password" id="actual" name="actual" required autocomplete="current-password">
+        <span class="ayuda">Se pide para confirmar que es usted quien esta frente a la pantalla (RN-33).</span>
+      </div>
+      <div class="campo">
+        <label for="nueva">Contrasena nueva <span class="obligatorio">*</span></label>
+        <input type="password" id="nueva" name="nueva" required minlength="8" autocomplete="new-password">
+        <span class="ayuda">Minimo 8 caracteres (RN-21). Evite datos faciles de adivinar.</span>
+      </div>
+      <div class="campo">
+        <label for="repetir">Repita la contrasena nueva <span class="obligatorio">*</span></label>
+        <input type="password" id="repetir" name="repetir" required minlength="8" autocomplete="new-password">
+      </div>
+
+      <div class="mensaje mensaje-aviso">
+        <span class="icono" aria-hidden="true">!</span>
+        <span>
+          <strong>Al guardar se cierran sus otras sesiones.</strong>
+          Si inicio sesion en otro equipo, tendra que entrar de nuevo con la contrasena nueva.
+          Los enlaces de restablecimiento pendientes dejan de servir (RN-31).
+        </span>
+      </div>
+
+      <div class="acciones">
+        <button type="submit" class="boton boton-principal">Guardar contrasena</button>
+        <a class="boton boton-secundario" href="perfil.html">Cancelar</a>
+      </div>
+    </form>
+
+    <h2>Lo que responde el sistema</h2>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span>
+        <strong>La contrasena actual no es correcta.</strong>
+        Verifiquela y vuelva a intentar. Si no la recuerda, salga y use
+        <a href="recuperar.html">Olvide mi contrasena</a>.
+      </span>
+    </div>
+
+    <div class="mensaje mensaje-exito">
+      <span class="icono" aria-hidden="true">&check;</span>
+      <span>
+        <strong>Contrasena actualizada.</strong>
+        Use la nueva la proxima vez que entre.
+      </span>
+    </div>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5. <a href="perfil.html">Volver a mi perfil</a>.</p>
+</footer>
+
+</body>
+</html>

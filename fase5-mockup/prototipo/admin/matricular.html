@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matricular estudiante | SGA Administracion</title>
+<link rel="stylesheet" href="../css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="panel.html">SGA <span>Administracion</span></a>
+    <div class="barra-usuario">
+      <span class="rol">Administradora</span>
+      <span>Laura Restrepo</span>
+      <a href="../index.html">Cerrar sesion</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu principal">
+    <h2>Personas</h2>
+    <a href="estudiantes.html">Estudiantes</a>
+    <a href="docentes.html">Docentes</a>
+    <a href="usuarios.html">Cuentas y roles</a>
+    <h2>Oferta academica</h2>
+    <a href="periodos.html">Periodos</a>
+    <a href="cursos.html">Cursos</a>
+    <h2>Matricula</h2>
+    <a href="matricular.html" aria-current="page">Matricular</a>
+    <a href="lista-clase.html">Listas de clase</a>
+    <h2>Panel</h2>
+    <a href="panel.html">Resumen</a>
+    <h2>Mi cuenta</h2>
+    <a href="../perfil.html">Mi perfil</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <p class="ruta"><a href="panel.html">Panel</a> &rsaquo; Matricular</p>
+    <h1>Matricular estudiante</h1>
+    <p>Periodo activo: <strong>2026-2</strong>, segundo semestre de 2026.</p>
+
+    <form class="tarjeta" action="lista-clase.html" method="get">
+      <div class="fila-campos">
+        <div class="campo">
+          <label for="estudiante">Estudiante <span class="obligatorio" aria-hidden="true">*</span></label>
+          <select id="estudiante" name="estudiante" required>
+            <option selected>EST-2026-001 &mdash; Rios Cardenas, Valentina</option>
+            <option>EST-2026-002 &mdash; Moreno Ocampo, Santiago</option>
+            <option>EST-2026-003 &mdash; Castano Loaiza, Mariana</option>
+            <option>EST-2026-004 &mdash; Herrera Nieto, Juan David</option>
+          </select>
+          <span class="ayuda">Solo aparecen los estudiantes activos (RN-06).</span>
+        </div>
+
+        <div class="campo">
+          <label for="curso">Curso <span class="obligatorio" aria-hidden="true">*</span></label>
+          <select id="curso" name="curso" required>
+            <option selected>MAT-201 Matematicas II &mdash; 21 cupos libres</option>
+            <option>LEN-201 Lengua Castellana II &mdash; 20 cupos libres</option>
+            <option>CIE-101 Ciencias Naturales &mdash; 15 cupos libres</option>
+            <option>SOC-101 Ciencias Sociales &mdash; 18 cupos libres</option>
+            <option disabled>MAT-101 Matematicas I &mdash; sin cupos disponibles</option>
+          </select>
+          <span class="ayuda">Solo cursos del periodo activo (RN-07).</span>
+        </div>
+      </div>
+
+      <h2>Validaciones del sistema</h2>
+      <p>
+        El sistema revisa cinco reglas antes de escribir nada. Si alguna falla,
+        no se crea la matricula y el cupo del curso no cambia.
+      </p>
+
+      <div class="tabla-marco">
+        <table class="datos apilable">
+          <caption>Resultado de las validaciones para la seleccion actual</caption>
+          <thead>
+            <tr>
+              <th scope="col">Regla</th>
+              <th scope="col">Que verifica</th>
+              <th scope="col">Resultado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-rotulo="Regla">RN-07</td>
+              <td data-rotulo="Verifica">Existe un periodo academico activo</td>
+              <td data-rotulo="Resultado"><span class="estado estado-ok">Cumple</span></td>
+            </tr>
+            <tr>
+              <td data-rotulo="Regla">RN-06</td>
+              <td data-rotulo="Verifica">El estudiante esta activo</td>
+              <td data-rotulo="Resultado"><span class="estado estado-ok">Cumple</span></td>
+            </tr>
+            <tr>
+              <td data-rotulo="Regla">RN-04</td>
+              <td data-rotulo="Verifica">No esta ya matriculado en este curso</td>
+              <td data-rotulo="Resultado"><span class="estado estado-ok">Cumple</span></td>
+            </tr>
+            <tr>
+              <td data-rotulo="Regla">RN-05</td>
+              <td data-rotulo="Verifica">El curso tiene cupos disponibles</td>
+              <td data-rotulo="Resultado"><span class="estado estado-ok">Cumple, quedan 21</span></td>
+            </tr>
+            <tr>
+              <td data-rotulo="Regla">RN-14</td>
+              <td data-rotulo="Verifica">No supera las 7 matriculas del periodo</td>
+              <td data-rotulo="Resultado"><span class="estado estado-alerta">Cumple, sera la 5 de 7</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="acciones">
+        <button type="submit" class="boton boton-principal">Registrar matricula</button>
+        <a class="boton boton-secundario" href="panel.html">Cancelar</a>
+      </div>
+    </form>
+
+    <h2>Como se ve cuando una regla falla</h2>
+    <p>
+      Cada rechazo dice la causa y que hacer a continuacion, sin codigos tecnicos (RNF-10).
+      Estos son los cinco mensajes posibles.
+    </p>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>El curso no tiene cupos disponibles.</strong>
+      Matematicas I tiene 4 de 4 lugares ocupados. Amplie el cupo del curso o escoja otro grupo.</span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>El estudiante ya esta matriculado en este curso.</strong>
+      Valentina Rios tiene una matricula activa en Matematicas I desde el 22 de julio.
+      <a href="lista-clase.html">Ver la lista de clase</a></span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>El estudiante no esta activo.</strong>
+      Andres Felipe Cardona Gil figura como inactivo. Reactive su registro antes de matricularlo.
+      <a href="estudiante-detalle.html">Ver su ficha</a></span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>El estudiante alcanzo el tope de siete cursos.</strong>
+      Mateo Duque ya tiene 7 matriculas activas en el periodo 2026-2.
+      Cancele una antes de agregar otra.</span>
+    </div>
+
+    <div class="mensaje mensaje-error">
+      <span class="icono" aria-hidden="true">!</span>
+      <span><strong>No hay un periodo academico activo.</strong>
+      Active el periodo 2027-1 antes de registrar matriculas.
+      <a href="periodos.html">Ir a periodos</a></span>
+    </div>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5 &middot; <a href="panel.html">Volver al panel</a></p>
+</footer>
+
+</body>
+</html>

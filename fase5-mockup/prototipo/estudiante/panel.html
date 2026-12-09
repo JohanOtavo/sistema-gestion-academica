@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis cursos | SGA Estudiante</title>
+<link rel="stylesheet" href="../css/sga.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra-interior">
+    <a class="marca" href="panel.html">SGA <span>Estudiante</span></a>
+    <div class="barra-usuario">
+      <span class="rol">Estudiante</span>
+      <span>Valentina Rios</span>
+      <a href="../index.html">Cerrar sesion</a>
+    </div>
+  </div>
+</header>
+
+<div class="disposicion">
+  <nav class="menu" aria-label="Menu principal">
+    <h2>Mi informacion</h2>
+    <a href="panel.html" aria-current="page">Mis cursos</a>
+    <a href="mis-notas.html">Mis notas</a>
+    <h2>Otras vistas</h2>
+    <a href="../admin/panel.html">Vista administrativa</a>
+    <a href="../docente/panel.html">Vista del docente</a>
+    <h2>Mi cuenta</h2>
+    <a href="../perfil.html">Mi perfil</a>
+  </nav>
+
+  <main class="contenido" id="contenido">
+    <p class="nota-prototipo">
+      El estudiante solo ve su propia informacion. El sistema toma su identidad de la
+      sesion y nunca de la direccion, de modo que cambiar un numero en la URL no
+      muestra los datos de otra persona (RN-23).
+    </p>
+
+    <section class="encabezado-panel" aria-labelledby="titulo-panel-estudiante">
+      <span class="insignia">Tu espacio académico</span>
+      <h1 id="titulo-panel-estudiante">Hola, Valentina</h1>
+      <p>Periodo 2026-2 &middot; código EST-2026-001</p>
+    </section>
+
+    <section class="rejilla rejilla-3" aria-label="Resumen del periodo">
+      <div class="tarjeta indicador">
+        <span class="cifra">4</span>
+        <span class="rotulo">Cursos matriculados</span>
+      </div>
+      <div class="tarjeta indicador">
+        <span class="cifra">13</span>
+        <span class="rotulo">Creditos inscritos</span>
+      </div>
+      <div class="tarjeta indicador">
+        <span class="cifra">4.1</span>
+        <span class="rotulo">Promedio del periodo</span>
+      </div>
+    </section>
+
+    <div class="mensaje mensaje-info">
+      <span class="icono" aria-hidden="true">i</span>
+      <span>
+        <strong>El promedio solo cuenta los cursos con todas sus notas.</strong>
+        Por ahora solo Matematicas I esta completo. Los demas apareceran cuando
+        el docente registre el corte que falta.
+      </span>
+    </div>
+
+    <h2>Mis cursos del periodo</h2>
+    <div class="tabla-marco">
+      <table class="datos apilable">
+        <caption>4 matriculas activas. El tope por periodo es de 7 cursos.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Codigo</th>
+            <th scope="col">Curso</th>
+            <th scope="col">Creditos</th>
+            <th scope="col">Docente</th>
+            <th scope="col">Definitiva</th>
+            <th scope="col">Ver</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-rotulo="Codigo">MAT-101</td>
+            <td data-rotulo="Curso">Matematicas I</td>
+            <td data-rotulo="Creditos" class="numero">4</td>
+            <td data-rotulo="Docente">Mejia Ruiz, Carlos Andres</td>
+            <td data-rotulo="Definitiva"><strong>4.1</strong> <span class="estado estado-ok">Aprobada</span></td>
+            <td data-rotulo="Ver"><a class="enlace-accion" href="mis-notas.html">Ver notas</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">LEN-201</td>
+            <td data-rotulo="Curso">Lengua Castellana II</td>
+            <td data-rotulo="Creditos" class="numero">3</td>
+            <td data-rotulo="Docente">Gomez Pena, Marta Lucia</td>
+            <td data-rotulo="Definitiva"><span class="pendiente">Falta el corte 3</span></td>
+            <td data-rotulo="Ver"><a class="enlace-accion" href="mis-notas.html">Ver notas</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">CIE-101</td>
+            <td data-rotulo="Curso">Ciencias Naturales</td>
+            <td data-rotulo="Creditos" class="numero">4</td>
+            <td data-rotulo="Docente">Salazar Torres, Jorge Ivan</td>
+            <td data-rotulo="Definitiva"><span class="pendiente">Falta el corte 3</span></td>
+            <td data-rotulo="Ver"><a class="enlace-accion" href="mis-notas.html">Ver notas</a></td>
+          </tr>
+          <tr>
+            <td data-rotulo="Codigo">SIS-101</td>
+            <td data-rotulo="Curso">Tecnologia e Informatica</td>
+            <td data-rotulo="Creditos" class="numero">2</td>
+            <td data-rotulo="Docente">Perez Mora, Diana Carolina</td>
+            <td data-rotulo="Definitiva"><span class="pendiente">Falta el corte 2</span></td>
+            <td data-rotulo="Ver"><a class="enlace-accion" href="mis-notas.html">Ver notas</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Si no tuviera cursos matriculados</h2>
+    <div class="vacio">
+      <p><strong>Todavia no tiene cursos matriculados en el periodo 2026-2.</strong></p>
+      <p>La matricula la registra la secretaria academica. Acerquese a la ventanilla
+      o escriba a secretaria@sga.edu.co.</p>
+    </div>
+  </main>
+</div>
+
+<footer class="pie-prototipo">
+  <p>SGA &middot; Grupo 6 &middot; Prototipo de la Fase 5 &middot; <a href="../index.html">Cambiar de rol</a></p>
+</footer>
+
+</body>
+</html>

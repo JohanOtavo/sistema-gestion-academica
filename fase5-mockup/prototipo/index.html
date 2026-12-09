@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceso | Sistema de Gestion Academica</title>
+<link rel="stylesheet" href="css/sga.css">
+</head>
+<body class="acceso-pantalla">
+
+<div class="reticula" aria-hidden="true"></div>
+
+<main class="acceso-caja">
+  <div class="sello" aria-hidden="true">SGA</div>
+  <h1>Sistema de Gestion Academica</h1>
+  <p class="lema">Institucion Educativa &middot; Periodo 2026-2</p>
+
+  <form action="admin/panel.html" method="get">
+    <div class="campo">
+      <label for="correo">Correo institucional</label>
+      <input type="email" id="correo" name="correo" autocomplete="username"
+             placeholder="nombre.apellido@sga.edu.co" required>
+    </div>
+
+    <div class="campo">
+      <label for="clave">Contrasena</label>
+      <input type="password" id="clave" name="clave" autocomplete="current-password"
+             minlength="8" required>
+      <span class="ayuda">Minimo 8 caracteres (RN-21).</span>
+    </div>
+
+    <button type="submit" class="boton boton-principal">Ingresar</button>
+  </form>
+
+  <p class="enlace-centrado">
+    <a href="recuperar.html">Olvide mi contrasena</a>
+  </p>
+
+  <div class="acceso-pie">
+    <p><strong>Prototipo navegable.</strong> Escoja con que rol desea recorrerlo:</p>
+    <p>
+      <a href="admin/panel.html">Administradora academica</a> &middot;
+      <a href="docente/panel.html">Docente</a> &middot;
+      <a href="estudiante/panel.html">Estudiante</a>
+    </p>
+    <p>
+      Primer ingreso con contrasena temporal:
+      <a href="cambiar-clave.html">ver el cambio obligatorio</a>.
+      Catalogo de mensajes: <a href="estados.html">ver todos los estados</a>.
+    </p>
+  </div>
+</main>
+
+</body>
+</html>
