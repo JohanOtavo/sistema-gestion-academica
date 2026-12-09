@@ -23,13 +23,11 @@ const present = (row: Record<string, unknown>): Person => ({
 export class PeopleController {
   constructor(private readonly database: DatabaseService) {}
 
-  private authorize(request: Request, internal = false): void {
-    if (internal) {
-      const expected = process.env.SERVICE_API_TOKEN ?? '';
-      const provided = request.header('x-sga-service-token') ?? '';
-      if (expected.length >= 32 && provided.length === expected.length && timingSafeEqual(Buffer.from(provided), Buffer.from(expected))) return;
-    }
-    if (request.header('x-sga-authorized-role') !== 'ADMINISTRADOR') {
+  private authorize(request: Request): void {
+    const expected = process.env.SERVICE_API_TOKEN ?? '';
+    const provided = request.header('x-sga-service-token') ?? '';
+    const validToken = expected.length >= 32 && provided.length === expected.length && timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
+    if (!validToken || request.header('x-sga-authorized-role') !== 'ADMINISTRADOR') {
       throw new UnauthorizedException({ code: 'UNAUTHENTICATED', message: 'No tienes acceso a este recurso.' });
     }
   }
@@ -57,7 +55,7 @@ export class PeopleController {
 
   @Get(':personId')
   async get(@Req() request: Request) {
-    this.authorize(request, true);
+    this.authorize(request);
     const id = this.personId(request);
     if (!/^\d+$/.test(id)) throw new NotFoundException({ code: 'PERSON_NOT_FOUND', message: 'No se encontró la persona.' });
     const result = await this.database.query('SELECT * FROM person WHERE id=$1', [id]);
