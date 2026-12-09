@@ -1590,3 +1590,160 @@ input[type="number"], input[type="search"], input[type="tel"], select, textarea 
   .docente-dashboard *, .docente-dashboard *::before, .docente-dashboard *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .metric-card:hover, .quick-card:hover, .hero-action:hover, .docente-nav a:hover { transform: none; }
 }
+
+/* =====================================================================
+   21. Sistema visual SGA para el resto de las vistas
+   ---------------------------------------------------------------------
+   Mantiene una firma propia (azul tinta, turquesa y geometría académica),
+   con jerarquía y estados comunes para administración y estudiantes.
+   ===================================================================== */
+:root {
+  --sga-ink: #172943;
+  --sga-blue: #347bd2;
+  --sga-teal: #42bcae;
+  --sga-border: #e3eaf3;
+  --sga-surface: #ffffff;
+  --sga-canvas: #f4f7fb;
+  --sga-shadow-card: 0 7px 20px rgba(27, 51, 84, .055), 0 1px 3px rgba(27, 51, 84, .035);
+}
+body:not(.acceso-pantalla):not(.docente-dashboard) {
+  color: var(--sga-ink);
+  background:
+    radial-gradient(ellipse at 93% 3%, rgba(61, 137, 220, .085), transparent 27rem),
+    radial-gradient(ellipse at 3% 78%, rgba(70, 191, 174, .045), transparent 22rem),
+    var(--sga-canvas);
+}
+body:not(.docente-dashboard) .barra {
+  min-height: 68px;
+  background: rgba(255, 255, 255, .94);
+  border-bottom: 1px solid rgba(31, 56, 100, .09);
+  box-shadow: 0 4px 18px rgba(24, 45, 75, .045);
+  backdrop-filter: blur(16px);
+}
+body:not(.docente-dashboard) .marca { color: #203958; font-weight: 800; }
+body:not(.docente-dashboard) .marca::before {
+  width: 36px; height: 36px; border-radius: 12px;
+  background: linear-gradient(145deg, #54cad2, #347bd2 57%, #1e426f);
+  box-shadow: 0 5px 13px rgba(35, 102, 171, .22), inset 0 1px 0 rgba(255,255,255,.42);
+}
+body:not(.docente-dashboard) .barra-usuario .rol {
+  color: #2b68b5; background: #edf5ff; border: 1px solid #dbeafd;
+  font-weight: 750;
+}
+body:not(.docente-dashboard) .disposicion { gap: 24px; padding-top: 24px; }
+body:not(.docente-dashboard) .menu {
+  border-color: #e3eaf3; border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(27, 49, 86, .065), 0 2px 5px rgba(27, 49, 86, .035);
+}
+body:not(.docente-dashboard) .menu a {
+  min-height: 39px; display: flex; align-items: center; gap: 10px;
+  color: #53627a; border: 1px solid transparent;
+  transition: background .17s ease, color .17s ease, transform .17s var(--curva), border-color .17s ease;
+}
+body:not(.docente-dashboard) .menu a::before {
+  width: 7px; height: 7px; flex: 0 0 7px; background: #fff;
+  border: 1px solid #a9b7c9; border-radius: 3px; transform: rotate(45deg);
+  transition: background .17s ease, border-color .17s ease, box-shadow .17s ease;
+}
+body:not(.docente-dashboard) .menu a:hover { color: #1f5595; background: #f3f7fc; transform: translateX(2px); }
+body:not(.docente-dashboard) .menu a[aria-current="page"] {
+  color: #20589d; background: linear-gradient(100deg, #e9f3ff, #f4f8fe);
+  border-color: #e1edfc; box-shadow: inset 3px 0 #438ae3; font-weight: 750;
+}
+body:not(.docente-dashboard) .menu a[aria-current="page"]::before {
+  background: var(--sga-teal); border-color: var(--sga-teal);
+  box-shadow: 0 0 0 3px rgba(66, 188, 174, .13);
+}
+body:not(.docente-dashboard) .menu h2 { color: #8795aa; letter-spacing: .14em; }
+body:not(.docente-dashboard) .contenido > h1 { color: #1b304f; font-size: clamp(1.8rem, 2.3vw, 2.25rem); letter-spacing: -.045em; }
+body:not(.docente-dashboard) .contenido > h2 { color: #263c5b; letter-spacing: -.025em; }
+body:not(.docente-dashboard) .ruta { color: #8794a8; }
+body:not(.docente-dashboard) .ruta a { color: #617895; text-decoration: none; }
+body:not(.docente-dashboard) .ruta a:hover { color: #2d70c4; text-decoration: underline; }
+body:not(.docente-dashboard) .tarjeta,
+body:not(.docente-dashboard) .filtros,
+body:not(.docente-dashboard) .tabla-marco {
+  border: 1px solid var(--sga-border); border-radius: 15px;
+  box-shadow: var(--sga-shadow-card);
+}
+body:not(.docente-dashboard) .tarjeta { background: linear-gradient(150deg, #fff, #fcfdff); }
+body:not(.docente-dashboard) .filtros { background: rgba(255,255,255,.9); }
+body:not(.docente-dashboard) table.datos { border-collapse: separate; border-spacing: 0; font-size: .88rem; }
+body:not(.docente-dashboard) table.datos th { background: #f5f8fc; color: #718198; border-bottom: 1px solid #e6edf5; font-size: .7rem; font-weight: 750; letter-spacing: .075em; text-transform: uppercase; }
+body:not(.docente-dashboard) table.datos td { color: #40536e; border-bottom-color: #edf1f6; }
+body:not(.docente-dashboard) table.datos tbody tr:last-child td { border-bottom: 0; }
+body:not(.docente-dashboard) table.datos tbody tr { transition: background .14s ease; }
+body:not(.docente-dashboard) table.datos tbody tr:hover { background: #f5f9ff; }
+body:not(.docente-dashboard) table.datos td.numero { color: #243d60; font-weight: 700; }
+body:not(.docente-dashboard) .estado { padding: 4px 9px; border: 1px solid transparent; font-size: .72rem; font-weight: 700; }
+body:not(.docente-dashboard) .estado-ok { border-color: #cbead9; }
+body:not(.docente-dashboard) .estado-alerta { border-color: #f0e0b6; }
+body:not(.docente-dashboard) .estado-error { border-color: #f0d0ce; }
+body:not(.docente-dashboard) input[type="text"], body:not(.docente-dashboard) input[type="email"],
+body:not(.docente-dashboard) input[type="password"], body:not(.docente-dashboard) input[type="date"],
+body:not(.docente-dashboard) input[type="number"], body:not(.docente-dashboard) input[type="search"],
+body:not(.docente-dashboard) input[type="tel"], body:not(.docente-dashboard) select,
+body:not(.docente-dashboard) textarea {
+  min-height: 43px; color: #263c5a; border: 1px solid #d9e2ee; border-radius: 9px;
+  background: #fff; box-shadow: 0 1px 2px rgba(20, 39, 67, .025);
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+body:not(.docente-dashboard) input:hover, body:not(.docente-dashboard) select:hover, body:not(.docente-dashboard) textarea:hover { border-color: #bacbe0; }
+body:not(.docente-dashboard) input:focus, body:not(.docente-dashboard) select:focus, body:not(.docente-dashboard) textarea:focus {
+  border-color: #72a5e4; box-shadow: 0 0 0 4px rgba(52, 123, 210, .1); outline: 0;
+}
+body:not(.docente-dashboard) .boton { min-height: 40px; border-radius: 9px; font-weight: 700; transition: transform .16s var(--curva), box-shadow .16s ease, background .16s ease, border-color .16s ease; }
+body:not(.docente-dashboard) .boton-principal {
+  background: linear-gradient(135deg, #4389e5, #2867bf);
+  box-shadow: 0 6px 15px rgba(39, 102, 189, .2), inset 0 1px 0 rgba(255,255,255,.2);
+}
+body:not(.docente-dashboard) .boton-principal:hover { transform: translateY(-2px); box-shadow: 0 9px 19px rgba(39,102,189,.25); }
+body:not(.docente-dashboard) .boton-principal:active { transform: translateY(0); }
+body:not(.docente-dashboard) .boton-secundario { color: #365e8e; border-color: #d8e1ed; }
+body:not(.docente-dashboard) .boton-secundario:hover { background: #f3f7fc; border-color: #c5d5e8; }
+body:not(.docente-dashboard) .mensaje { border: 1px solid rgba(31,56,100,.055); border-left-width: 4px; border-radius: 12px; box-shadow: 0 4px 13px rgba(29,55,91,.035); }
+body:not(.docente-dashboard) .vacio { background: rgba(255,255,255,.68); border-color: #dbe4ef; }
+body:not(.docente-dashboard) .ficha div { border-bottom-color: #edf1f6; }
+body:not(.docente-dashboard) .pie-prototipo { color: #8592a5; border-top-color: #e2e9f1; }
+body:not(.docente-dashboard) .nota-prototipo { border: 1px solid #f0e4c7; border-left: 3px solid #d9a947; border-radius: 10px; box-shadow: 0 4px 12px rgba(130,99,34,.035); }
+
+/* Panel administrativo: panorama institucional y tareas prioritarias. */
+.panel-administracion .encabezado-panel { min-height: 194px; border-radius: 18px; box-shadow: 0 18px 36px rgba(24,53,91,.2), inset 0 1px 0 rgba(255,255,255,.15); }
+.panel-administracion .indicador { min-height: 153px; border-radius: 15px; }
+.panel-administracion .acceso { min-height: 130px; border-radius: 13px; }
+.panel-administracion .contenido > h2 { margin-top: 30px; }
+.panel-administracion .tabla-marco { overflow: hidden; background: #fff; }
+.panel-administracion table.datos { min-width: 760px; }
+
+/* Panel de estudiante: énfasis en progreso, cursos y resultados personales. */
+.panel-estudiante .encabezado-panel { min-height: 178px; background: radial-gradient(ellipse at 84% 10%, rgba(91,225,201,.22), transparent 18rem), radial-gradient(ellipse at 100% 100%, rgba(67,137,229,.5), transparent 24rem), linear-gradient(118deg,#172944,#1e4e78 58%,#247b88); }
+.panel-estudiante .tarjeta { transition: transform .2s var(--curva), box-shadow .2s ease, border-color .2s ease; }
+.panel-estudiante .tarjeta:hover { transform: translateY(-3px); border-color: #d2e1f1; box-shadow: 0 13px 25px rgba(29,55,91,.09); }
+.panel-estudiante .indicador .cifra { color: #23679c; }
+
+/* Acceso y recuperación comparten una composición cuidada y propia. */
+.acceso-pantalla { padding: clamp(20px, 4vw, 56px); }
+.acceso-caja { border: 1px solid rgba(255,255,255,.72); box-shadow: 0 34px 85px rgba(5,14,30,.38), 0 2px 0 rgba(255,255,255,.82) inset; }
+.acceso-caja .sello { box-shadow: 0 9px 21px rgba(38,111,182,.2), inset 0 1px 0 rgba(255,255,255,.35); }
+.acceso-caja .campo label { color: #344a68; }
+.acceso-caja .ayuda { color: #8795a8; }
+.enlace-centrado a { font-weight: 650; }
+.acceso-pie { padding: 15px 14px; background: #f8fafd; border: 1px solid #edf1f6; border-radius: 11px; }
+.acceso-pie p { font-size: .78rem; line-height: 1.6; }
+.acceso-pie p:last-child { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+  body:not(.docente-dashboard) .disposicion { gap: 11px; }
+  body:not(.docente-dashboard) .menu { display: flex; overflow-x: auto; gap: 4px; padding: 8px; }
+  body:not(.docente-dashboard) .menu h2 { display: none; }
+  body:not(.docente-dashboard) .menu a { flex: 0 0 auto; min-height: 36px; padding: 8px 10px; white-space: nowrap; }
+  body:not(.docente-dashboard) .menu a::before { display: none; }
+  body:not(.docente-dashboard) .menu a[aria-current="page"] { box-shadow: inset 0 -2px var(--sga-teal); }
+  body:not(.docente-dashboard) .tabla-marco { border-radius: 12px; }
+  body:not(.docente-dashboard) table.apilable tr { border: 1px solid #e5ebf3; border-radius: 11px; box-shadow: 0 3px 10px rgba(27,51,84,.035); }
+  body:not(.docente-dashboard) .acceso-caja { padding: 30px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.docente-dashboard) *, body:not(.docente-dashboard) *::before, body:not(.docente-dashboard) *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  body:not(.docente-dashboard) .boton:hover, .panel-estudiante .tarjeta:hover { transform: none; }
+}
