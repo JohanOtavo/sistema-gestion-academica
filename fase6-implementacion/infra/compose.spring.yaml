@@ -39,6 +39,10 @@ services:
       PEOPLE_SERVICE_URL: http://people-service:3000
       SERVICE_API_TOKEN: ${SERVICE_API_TOKEN:?Define SERVICE_API_TOKEN en .env}
       APP_PUBLIC_URL: ${SPRING_APP_PUBLIC_URL:-http://localhost:8089}
+      # En despliegue: production, que marca la cookie de sesion como Secure. En
+      # desarrollo se queda vacio porque sobre http://localhost el navegador la
+      # rechazaria y nadie podria entrar.
+      APP_ENV: ${SPRING_APP_ENV:-}
       # Correo institucional para el restablecimiento por autoservicio (ADR-012). Es opcional:
       # sin SMTP_HOST y SMTP_FROM el servicio responde MAIL_NOT_CONFIGURED y el restablecimiento
       # sigue pasando por el administrador. Cada instalacion decide su proveedor.

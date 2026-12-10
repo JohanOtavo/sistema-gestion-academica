@@ -105,3 +105,28 @@ Desde `fase6-implementacion/`, ejecuta:
 ```
 
 La primera verificación levanta una pila con proyecto, puertos, credenciales y volumen propios; comprueba estado saludable, autenticación, CSRF, roles, operaciones de personas/cuentas/oferta y dos solicitudes simultáneas para un curso con un solo cupo. El ensayo de respaldo inserta datos temporales en las tres bases, simula una interrupción al restaurar la segunda, comprueba el estado parcial y reintenta desde el respaldo íntegro. También comprueba que una copia con SHA-256 alterado se rechaza. Ambos scripts eliminan al terminar únicamente los recursos efímeros que crearon; el stack local `sga-spring` y sus datos no se tocan.
+
+## TLS en el despliegue
+
+El compose de este directorio publica HTTP en `127.0.0.1` a propósito: es el entorno de
+desarrollo. [ADR-007](../../docs/adr/ADR-007-almacenamiento-de-contrasenas.md) exige HTTPS en el
+despliegue, y el cifrado se termina en el proxy de entrada, por delante del contenedor que sirve
+la aplicación.
+
+Lo que ese proxy debe hacer:
+
+1. Escuchar en 443 con el certificado de la institución y redirigir el tráfico de 80 a 443.
+2. Reenviar `Origin`, `X-Forwarded-Host` y `X-Forwarded-Proto`. El servicio de identidad acepta
+   una escritura cuando el `Origin` del navegador coincide con `X-Forwarded-Proto://X-Forwarded-Host`
+   (si falta alguna, cae en `Host` y en `http`, que tras un proxy HTTPS no coincidirán) o con
+   `APP_PUBLIC_URL`. Un proxy que reescriba el host sin reenviar estas cabeceras hace que toda
+   escritura responda `CSRF_REJECTED`.
+3. Pasar `X-Forwarded-Proto: https`, que es lo que hace al nginx de la aplicación anunciar HSTS.
+
+Y en el servicio de identidad, dos variables: `APP_ENV=production`, que marca la cookie de sesión
+como `Secure`, y `APP_PUBLIC_URL` con la URL pública exacta, que es la salida cuando el proxy no
+puede reenviar las cabeceras de arriba.
+
+Para comprobarlo después de desplegar: `curl -sI http://<host>/` debe responder 301 o 308 hacia
+`https://`, y `curl -sI https://<host>/` debe traer `Strict-Transport-Security` y la cookie de
+sesión con `Secure`.
