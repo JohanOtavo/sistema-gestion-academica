@@ -485,8 +485,69 @@ paths:
           $ref: '#/components/responses/ValidationError'
         '500':
           $ref: '#/components/responses/ServerError'
+  /internal/session/role:
+    get:
+      tags: [Sesiones]
+      operationId: resolverRolDeSesionInterno
+      description: >-
+        Solo para el gateway: traduce la cookie de sesión a rol y persona para que el
+        gateway reescriba las cabeceras de autorización. En una escritura, marcada con
+        X-SGA-Write-Request, también exige el token CSRF.
+      security: [{ serviceToken: [], sessionCookie: [] }]
+      parameters:
+        - { name: X-SGA-Write-Request, in: header, required: false, schema: { type: string, enum: ['true'] } }
+      responses:
+        '200':
+          description: Rol y persona de la sesión vigente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [role, personId]
+                properties:
+                  role: { type: string, enum: [ADMINISTRADOR, DOCENTE, ESTUDIANTE] }
+                  personId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /internal/people/{personId}/status:
+    patch:
+      tags: [Cuentas]
+      operationId: sincronizarEstadoDePersonaInterno
+      description: >-
+        Solo para el servicio de personas: al dar de baja a una persona se desactivan sus
+        cuentas y se revocan sus sesiones. Únicamente acepta el estado INACTIVO.
+      security: [{ serviceToken: [] }]
+      parameters: [{ name: personId, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [INACTIVO] }
+      responses:
+        '200':
+          description: Número de cuentas desactivadas.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updatedAccounts]
+                properties:
+                  updatedAccounts: { type: integer }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
 components:
   securitySchemes:
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-SGA-Service-Token
+      description: >-
+        Token compartido entre servicios, nunca expuesto al navegador. Protege las rutas
+        /internal, que el gateway no publica hacia fuera y que ningún cliente debe llamar.
     sessionCookie:
       type: apiKey
       in: cookie

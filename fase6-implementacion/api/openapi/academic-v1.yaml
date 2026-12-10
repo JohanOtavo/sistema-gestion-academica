@@ -13,7 +13,7 @@ paths:
       parameters:
         - { name: status, in: query, schema: { type: string, enum: [PLANEADO, ACTIVO, CERRADO] } }
       responses:
-        '200': { description: Períodos registrados., content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Period' } } } } } }
+        '200': { description: Períodos registrados., content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Period' } } } } } } }
     post:
       operationId: crearPeriodo
       security: [{ sessionCookie: [] }]
@@ -67,7 +67,7 @@ paths:
         - { name: status, in: query, schema: { type: string, enum: [CREADO, DISPONIBLE, INACTIVO] } }
         - { name: search, in: query, schema: { type: string, maxLength: 80 } }
       responses:
-        '200': { description: Cursos con el período asociado., content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Course' } } } } } }
+        '200': { description: Cursos con el período asociado., content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Course' } } } } } } }
     post:
       operationId: crearCurso
       security: [{ sessionCookie: [] }]
@@ -193,6 +193,14 @@ paths:
                       cutId: { type: string }
                       value: { type: number, minimum: 0, maximum: 5, multipleOf: 0.1 }
       responses: { '200': { description: Libro actualizado. }, '403': { description: Curso ajeno o rol no autorizado. }, '409': { description: Período cerrado o inactivo. } }
+  /student/courses:
+    get:
+      operationId: consultarCursosEstudiante
+      description: >-
+        Alias de /student/grades que conservan los clientes antiguos: devuelve el mismo
+        boletín, con los cursos de la persona autenticada y sus cortes.
+      security: [{ sessionCookie: [] }]
+      responses: { '200': { description: Notas, acumulados y promedios por período. } }
   /student/grades:
     get:
       operationId: consultarCalificacionesEstudiante
@@ -205,7 +213,7 @@ paths:
       security: [{ sessionCookie: [] }]
       parameters: [{ name: courseId, in: path, required: true, schema: { type: string } }]
       responses:
-        '200': { description: Lista de clase e historial de matrículas., content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Enrollment' } } } } } }
+        '200': { description: Lista de clase e historial de matrículas., content: { application/json: { schema: { type: object, properties: { items: { type: array, items: { $ref: '#/components/schemas/Enrollment' } } } } } } }
     post:
       operationId: matricularEstudiante
       security: [{ sessionCookie: [] }]

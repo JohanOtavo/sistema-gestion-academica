@@ -91,12 +91,46 @@ paths:
       responses:
         '200': { description: Estado actualizado., content: { application/json: { schema: { $ref: '#/components/schemas/Person' } } } }
         '404': { description: Persona no encontrada. }
+  /internal/batch:
+    get:
+      tags: [Personas]
+      operationId: consultarPersonasActivasPorLote
+      description: >-
+        Solo para el servicio académico: resuelve varias personas activas en una sola
+        llamada, para no pedirlas de una en una al armar listas de clase y boletines.
+        Acepta como máximo cien identificadores por llamada.
+      security: [{ serviceToken: [] }]
+      parameters:
+        - name: personIds
+          in: query
+          required: true
+          description: Identificadores separados por coma.
+          schema: { type: string, maxLength: 1200 }
+      responses:
+        '200':
+          description: Personas activas encontradas; las inexistentes se omiten.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Person' } }
+        '400': { description: Lista de identificadores inválida o demasiado larga. }
+        '401': { description: Token de servicio ausente o incorrecto. }
 components:
   securitySchemes:
     sessionCookie:
       type: apiKey
       in: cookie
       name: SGA_SESSION
+    serviceToken:
+      type: apiKey
+      in: header
+      name: X-SGA-Service-Token
+      description: >-
+        Token compartido entre servicios, nunca expuesto al navegador. Protege la ruta
+        /internal, que el gateway no publica hacia fuera.
   parameters:
     CsrfToken:
       name: X-CSRF-Token
