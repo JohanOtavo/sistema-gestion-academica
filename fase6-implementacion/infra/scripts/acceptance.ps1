@@ -53,6 +53,9 @@ function Invoke-SgaApi {
     return [pscustomobject]@{ Status = [int]$response.StatusCode; Content = $content }
 }
 
+# Debe coincidir con AuthenticationService.MAX_FAILED_ATTEMPTS.
+$maxFailedAttempts = 10
+
 function Assert-Status {
     param($Response, [int] $Expected, [string] $Check)
     if ($Response.Status -ne $Expected) { throw "${Check}: se esperaba HTTP $Expected y llegó $($Response.Status)." }
@@ -226,7 +229,63 @@ try {
     if ($otherStudentGrades.items.Count -ne 1 -or $otherStudentGrades.items[0].courseId -ne $otherCourse.courseId -or
         $otherStudentGrades.items[0].status -ne 'CANCELADA') { throw 'El segundo estudiante recibió datos ajenos o no recibió solo su historial cancelado.' }
 
-    Write-Output 'ACCEPTANCE_OK: stack aislado, sesión/CSRF, roles, CRUD, aislamiento docente/estudiante, concurrencia de cupos, reproducción/rechazo idempotente, cancelación y nota ponderada.'
+
+    # --- Restablecimiento de contrasena (HU-32, RN-28 a RN-31) ---
+    # Sin SMTP configurado el servicio debe decirlo con su propio codigo y no fingir que envio
+    # el enlace: es lo que distingue "no hay correo" de "no existe la cuenta".
+    $invalidEmail = Invoke-SgaApi -Path '/identity/password-reset-requests' -Method POST -Body @{ email = 'no-es-un-correo' }
+    Assert-Status $invalidEmail 400 'rechazar correo invalido en solicitud de restablecimiento'
+
+    $resetRequest = Invoke-SgaApi -Path '/identity/password-reset-requests' -Method POST -Body @{ email = $adminEmail }
+    Assert-Status $resetRequest 503 'avisar que el correo institucional no esta configurado'
+    if ((Read-Json $resetRequest).code -ne 'MAIL_NOT_CONFIGURED') {
+        throw 'La solicitud de restablecimiento no identifico la falta de SMTP con su propio codigo.'
+    }
+
+    # Un enlace inventado no puede abrir la puerta, y el aviso no revela por que falla.
+    $forgedToken = Invoke-SgaApi -Path '/identity/password-resets' -Method POST -Body @{
+        token = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N'); newPassword = $secrets[1] + 'Z9'
+    }
+    Assert-Status $forgedToken 410 'rechazar enlace de restablecimiento inventado'
+    if ((Read-Json $forgedToken).code -ne 'RESET_TOKEN_INVALID') {
+        throw 'El enlace inventado no se rechazo con RESET_TOKEN_INVALID.'
+    }
+
+    # Una contrasena que no cumple la politica se rechaza antes de mirar el enlace.
+    Assert-Status (Invoke-SgaApi -Path '/identity/password-resets' -Method POST -Body @{
+        token = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N'); newPassword = '123'
+    }) 400 'rechazar contrasena debil en el restablecimiento'
+
+    # --- Limite de intentos de inicio de sesion (RN-29) ---
+    # Se usa un correo sin cuenta a proposito: el limite se cuenta por correo, de modo que la
+    # prueba no deja bloqueada ninguna cuenta que el resto del guion necesite.
+    $throttleEmail = "throttle-$stamp@example.invalid"
+    $throttled = $false
+    for ($attempt = 1; $attempt -le ($maxFailedAttempts + 1); $attempt++) {
+        $response = Invoke-SgaApi -Path '/identity/sessions' -Method POST -Body @{
+            email = $throttleEmail; password = "contrasena-equivocada-$attempt"
+        }
+        if ($response.Status -eq 429) {
+            if ($attempt -le $maxFailedAttempts) {
+                throw "El limite de intentos se activo en el intento $attempt, antes de los $maxFailedAttempts permitidos."
+            }
+            $throttled = $true
+            if ((Read-Json $response).code -ne 'TOO_MANY_ATTEMPTS') {
+                throw 'El bloqueo por intentos no se identifico con TOO_MANY_ATTEMPTS.'
+            }
+            break
+        }
+        Assert-Status $response 401 "rechazar credencial equivocada en el intento $attempt"
+    }
+    if (-not $throttled) { throw "Tras $maxFailedAttempts fallos el limite de intentos no se activo." }
+
+    # El bloqueo es del correo, no de la credencial: ni la contrasena correcta entra mientras dura.
+    $blockedWithRightPassword = Invoke-SgaApi -Path '/identity/sessions' -Method POST -Body @{
+        email = $throttleEmail; password = 'Initial-Test-Password-2026'
+    }
+    Assert-Status $blockedWithRightPassword 429 'mantener el bloqueo aunque la contrasena sea correcta'
+
+    Write-Output 'ACCEPTANCE_OK: stack aislado, sesión/CSRF, roles, CRUD, aislamiento docente/estudiante, concurrencia de cupos, reproducción/rechazo idempotente, cancelación, nota ponderada, restablecimiento de contraseña y límite de intentos.'
 } catch {
     Write-Output 'Acceptance diagnostic from academic-service:'
     & docker compose @composeArgs logs --tail 80 academic-service
