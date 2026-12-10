@@ -27,7 +27,7 @@ El objetivo del proyecto es construir una **fuente única de verdad** con contro
 | 3 | Diagramas UML | Casos de uso, clases, secuencia, actividades | ✅ Completada |
 | 4 | Base de datos | Modelo ER/UML + script SQL | ✅ Completada |
 | 5 | Mockup / Prototipo | Prototipo navegable | ✅ Completada |
-| 6 | Programa funcional | MVP funcional | ⏳ Pendiente |
+| 6 | Programa funcional | MVP funcional | 🟡 Base funcional implementada; cierre institucional pendiente |
 
 ---
 
@@ -242,6 +242,10 @@ psql -d sga -f 05-verificacion.sql
 
 El prototipo es un archivo de Figma con las 24 pantallas, en escritorio y en móvil. El botón **Presentar**
 arranca en la pantalla de acceso, que está fijada como punto de partida del flujo.
+
+También está disponible una versión web complementaria en [`fase5-mockup/prototipo/`](fase5-mockup/prototipo/).
+Abra `index.html` directamente en el navegador; no requiere instalación ni conexión. Incluye las vistas
+de administración, docencia y estudiante, con adaptación a móvil.
 
 El prototipo se entrega en dos tamaños de ventana. No hace falta cuenta ni iniciar sesión:
 
