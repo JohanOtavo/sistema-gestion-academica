@@ -9,7 +9,7 @@ estructura de código vive dentro de `fase6-implementacion/`, con `api/`, `app/`
 - [Desarrollo por etapas y entregables](hoja-de-ruta-fase6.md)
 - [Propuesta de stack para ADR-008](propuesta-stack-fase6.md)
 - [Contexto inicial de servicios](01-contexto-microservicios.puml)
-- [ADR-013: propuesta de microservicios](../adr/ADR-013-arquitectura-microservicios.md)
+- [ADR-013: arquitectura de microservicios](../../../docs/adr/ADR-013-arquitectura-microservicios.md)
 
 ## Estado
 

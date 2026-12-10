@@ -1,4 +1,4 @@
-# ADR-011: Prototipo navegable en Figma, con medición aparte en el navegador
+# ADR-011: Prototipo navegable en Figma, con versión web complementaria
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-10-15
@@ -29,8 +29,9 @@ sueltos: **auto layout** en cada frame, **estilos** de color y texto, y **variab
 paleta y la escala de espaciado. Los componentes del sistema de diseño se definen una vez y se
 reutilizan en las 22 pantallas.
 
-Para verificar RNF-11 y RNF-12, construir aparte una **maqueta de trabajo en HTML y CSS** con las
-mismas pantallas, usarla como instrumento de medición y **no incluirla en la entrega**.
+Para verificar RNF-11 y RNF-12, construir una **versión web en HTML y CSS** con las mismas pantallas.
+Figma sigue siendo el prototipo principal solicitado por la institución; la versión web se conserva
+como complemento navegable, adaptable y fácil de abrir desde el repositorio.
 
 ## Consecuencias
 
@@ -52,10 +53,9 @@ Se vuelve más difícil:
 - **Revisar los cambios.** Un archivo de Figma no tiene diff: para saber qué cambió entre dos
   versiones hay que mirarlas. Es el precio de la herramienta exigida, y contrasta con ADR-006, que
   justamente eligió texto para los diagramas por esta razón.
-- **Perder el instrumento de medición.** La maqueta HTML no se versiona, de modo que el resultado
-  de RNF-11 y RNF-12 queda registrado en el informe pero **no se puede repetir desde el
-  repositorio**. Quien quiera volver a medir tiene que reconstruirla. Es el costo aceptado de
-  entregar un único prototipo, el que pide la institución, y no dos.
+- **Mantener dos representaciones.** Figma y HTML requieren coordinación cuando cambian las
+  pantallas. Figma conserva la autoría visual y los flujos requeridos; HTML facilita la revisión
+  directa, la adaptación de ventana y la inspección desde el repositorio.
 
 ## Alternativas consideradas
 
@@ -63,13 +63,11 @@ Se vuelve más difícil:
 el contexto: es más rápido al principio y se vuelve impagable a la décima pantalla, porque cada
 cambio del sistema de diseño hay que repetirlo 22 veces a mano.
 
-**Entregar el prototipo en HTML y CSS versionados.** Tiene ventajas reales —se abre con doble clic,
-se mide y pasa a la Fase 6 tal cual—, pero no cumple el requisito: la institución pide Figma. Se
-conserva su mejor parte, la medición, en forma de maqueta de trabajo.
+**Entregar solo HTML y CSS.** Se descarta porque no cumple el requisito institucional de presentar
+el prototipo en Figma.
 
-**Entregar los dos, HTML y Figma.** Descartada porque obliga a mantener la misma interfaz escrita
-dos veces. Al primer cambio que entre en uno y no en el otro, el prototipo deja de ser la fuente de
-verdad y pasa a ser dos versiones que se contradicen.
+**Entregar Figma y HTML complementarios.** Se conserva Figma como referencia principal y HTML como
+vista accesible desde el repositorio. Los cambios de interfaz deben reflejarse en ambas versiones.
 
 **Mapa de pantallas en PlantUML.** Descartada como entregable principal porque la rúbrica pide un
 prototipo **navegable**, y un diagrama no se recorre. Se conserva como complemento: los bocetos de

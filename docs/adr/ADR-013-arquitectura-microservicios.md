@@ -1,10 +1,10 @@
 # ADR-013: Arquitectura inicial de microservicios para la Fase 6
 
-> **Supersedida para el stack y la organización de código por la [ADR-014](../../../docs/adr/ADR-014-springboot-react-native-repos.md).** Los límites de dominio y la consistencia transaccional documentados aquí siguen vigentes.
+> **Supersedida para el stack y la organización de código por la [ADR-014](ADR-014-springboot-react-native-repos.md).** Los límites de dominio y la consistencia transaccional documentados aquí siguen vigentes.
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada; stack y organización de código reemplazados por ADR-014
 - **Fecha:** 2026-11-30
-- **Decidido por:** por revisar
+- **Decidido por:** Propietario del proyecto
 - **Relacionado con:** ADR-003, ADR-005, ADR-008, ADR-009, RE-03, RE-05, RE-06, RNF-15, RNF-24
 
 ## Contexto
@@ -35,7 +35,7 @@ separado, una interfaz web y un punto de entrada HTTP:
 `api/` alojará el gateway y los contratos HTTP versionados; `page/`, la aplicación web; `infra/`,
 la definición reproducible de los servicios y PostgreSQL; `tool/`, automatización de desarrollo y
 operación; `docs/`, los ADR, los diagramas y la trazabilidad. El mapa y el plan inicial están en
-[`docs/arquitectura/`](../arquitectura/).
+[`fase6-implementacion/docs/arquitectura/`](../../fase6-implementacion/docs/arquitectura/).
 
 Cada servicio será dueño de sus tablas y migraciones. En el primer MVP pueden ejecutarse en un mismo
 clúster PostgreSQL de bajo costo, pero cada servicio tendrá base lógica y credenciales propias. No

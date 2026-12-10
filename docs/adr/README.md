@@ -23,7 +23,8 @@ Registramos aquí solo las decisiones que cumplen dos condiciones: **son costosa
 | [ADR-010](ADR-010-mapeo-de-la-herencia.md) | Tabla por clase para la jerarquía Persona | Aceptada | RN-01, Fase 3 |
 | [ADR-011](ADR-011-prototipo-en-figma.md) | Prototipo navegable en Figma, con medición aparte en el navegador | Aceptada | ADR-006, RNF-11, RNF-12 |
 | [ADR-012](ADR-012-restablecimiento-por-autoservicio.md) | Restablecimiento de contraseña por autoservicio con enlace por correo | Aceptada | ADR-007, HU-32, RN-28 a RN-31 |
-| [ADR-013](../../fase6-implementacion/docs/adr/ADR-013-arquitectura-microservicios.md) | Arquitectura inicial de microservicios para la Fase 6 | Propuesta | RE-03, RE-05, RE-06, RNF-15, RNF-24 |
+| [ADR-013](ADR-013-arquitectura-microservicios.md) | Arquitectura inicial de microservicios para la Fase 6 | Aceptada; reemplazada en parte por ADR-014 | RE-03, RE-05, RE-06, RNF-15, RNF-24 |
+| [ADR-014](ADR-014-springboot-react-native-repos.md) | Spring Boot, React Native y un repositorio por servicio | Aceptada | ADR-008, ADR-013, RNF-15, RNF-24 |
 
 ## Estados posibles
 

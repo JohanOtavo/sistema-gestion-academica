@@ -114,6 +114,6 @@ un ADR, pruebas de concurrencia y revisión de los criterios RNF-15 antes de sep
 - [ADR-005: arquitectura en tres capas](../../../docs/adr/ADR-005-arquitectura-en-capas.md)
 - [ADR-008: conjunto tecnológico pendiente](../../../docs/adr/ADR-008-stack-tecnologico.md)
 - [ADR-009: PostgreSQL](../../../docs/adr/ADR-009-motor-postgresql.md)
-- [ADR-013: propuesta de arquitectura](../adr/ADR-013-arquitectura-microservicios.md)
+- [ADR-013: decisión de arquitectura](../../../docs/adr/ADR-013-arquitectura-microservicios.md)
 - [Fase 2: requisitos](../../../fase2-requerimientos/fase2-requerimientos.md)
 - [Fase 4: modelo de datos y scripts](../../../fase4-base-de-datos/fase4-base-de-datos.md)
